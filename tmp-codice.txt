@@ -1,0 +1,448 @@
+/**
+ * Matrimonio Kristina & Fabio — database delle conferme e Tableau.
+ *
+ * Questo script vive dentro il Google Sheet (Estensioni › Apps Script).
+ * - doPost: riceve le conferme dal sito kristinafabio.it (aperto a tutti).
+ * - doGet: mostra il Tableau al proprietario dello script, oppure a chi apre
+ *   il link con la chiave segreta (?k=...) data alla wedding planner.
+ * Tutto il resto (lettura, modifiche, tavoli) richiede le stesse credenziali.
+ * Per disattivare il link della planner basta cambiare PLANNER_KEY e ripubblicare.
+ */
+
+const SHEETS = {
+  guests: { name: 'Invitati', cols: ['id', 'famiglia', 'nome', 'cognome', 'eta', 'intolleranze', 'tavolo', 'ordine', 'creato'] },
+  groups: { name: 'Famiglie', cols: ['id', 'etichetta', 'messaggio', 'firma', 'ricevuta', 'origine', 'chiave', 'modificata'] },
+  tables: { name: 'Tavoli', cols: ['id', 'nome', 'ordine', 'posti', 'forma', 'sala', 'x', 'y', 'larghezza', 'profondita', 'rotazione'] },
+  rooms: { name: 'Sale', cols: ['id', 'nome', 'larghezza', 'profondita', 'ordine', 'pareti'] },
+  items: { name: 'Elementi', cols: ['id', 'sala', 'tipo', 'etichetta', 'x', 'y', 'larghezza', 'profondita', 'rotazione', 'forma'] },
+};
+const AGES = ['A', '15', '3'];
+const SHAPES = ['tondo', 'rettangolare', 'quadrato'];
+const ITEM_TYPES = ['palco', 'pista', 'colonna', 'buffet', 'bar', 'dj', 'torta', 'porta', 'finestra', 'muro', 'pianta', 'testo', 'arredo'];
+const MAX_PEOPLE = 15;
+// Fino a quando gli invitati possono modificare la propria risposta (ora italiana).
+const EDIT_UNTIL = new Date('2027-03-31T23:59:59+02:00');
+// Chi riceve un'email a ogni nuova conferma o modifica.
+const NOTIFY_TO = ['fabio.casali@frogpro.it', 'kristinasiberian@gmail.com'];
+const TABLEAU_URL = 'https://kristinafabio.it/tableau';
+const PLANNER_KEY = '__PK__';
+
+/* ---------------- utilità ---------------- */
+
+function sheet_(key) {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const def = SHEETS[key];
+  let sh = ss.getSheetByName(def.name);
+  if (!sh) {
+    sh = ss.insertSheet(def.name);
+    sh.getRange(1, 1, 1, def.cols.length).setValues([def.cols]).setFontWeight('bold');
+    sh.setFrozenRows(1);
+  } else if (sh.getLastColumn() < def.cols.length) {
+    sh.getRange(1, 1, 1, def.cols.length).setValues([def.cols]).setFontWeight('bold');
+  }
+  return sh;
+}
+
+function readAll_(key) {
+  const sh = sheet_(key);
+  const cols = SHEETS[key].cols;
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return [];
+  return sh.getRange(2, 1, n, cols.length).getValues()
+    .filter(r => r[0] !== '')
+    .map(r => Object.fromEntries(cols.map((c, i) => [c, r[i] instanceof Date ? r[i].getTime() : r[i]])));
+}
+
+function rowIndex_(key, id) {
+  const sh = sheet_(key);
+  const n = sh.getLastRow() - 1;
+  if (n < 1) return -1;
+  const ids = sh.getRange(2, 1, n, 1).getValues().map(r => String(r[0]));
+  const i = ids.indexOf(String(id));
+  return i < 0 ? -1 : i + 2;
+}
+
+function upsert_(key, obj) {
+  const sh = sheet_(key);
+  const cols = SHEETS[key].cols;
+  const row = cols.map(c => (obj[c] === undefined || obj[c] === null) ? '' : obj[c]);
+  const at = rowIndex_(key, obj.id);
+  if (at > 0) sh.getRange(at, 1, 1, cols.length).setValues([row]);
+  else sh.appendRow(row);
+}
+
+function remove_(key, id) {
+  const at = rowIndex_(key, id);
+  if (at > 0) sheet_(key).deleteRow(at);
+}
+
+function clean_(v, max) {
+  return String(v === undefined || v === null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').replace(/^[=+\-@]+/, '').trim().slice(0, max);
+}
+
+function uid_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 16); }
+
+function key_() { return (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, '').slice(0, 32); }
+
+function signature_(list) {
+  return list.map(g => (g.nome + ' ' + g.cognome).toLowerCase().replace(/\s+/g, ' ').trim()).sort().join(';');
+}
+
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+
+function isOwner_() {
+  const me = Session.getEffectiveUser().getEmail();
+  const who = Session.getActiveUser().getEmail();
+  return !!who && !!me && who.toLowerCase() === me.toLowerCase();
+}
+
+function isPlanner_(k) {
+  return !!PLANNER_KEY && typeof k === 'string' && k === PLANNER_KEY;
+}
+
+function requireOwner_(k) {
+  if (!isOwner_() && !isPlanner_(k)) throw new Error('Accesso riservato agli sposi.');
+}
+
+/* ---------------- sito pubblico: nuova conferma ---------------- */
+
+function doPost(e) {
+  try {
+    const body = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (body.sito) return json_({ ok: true }); // campo trappola anti-spam
+    if (body.azione === 'leggi') return json_(readOwn_(body));
+    const res = body.azione === 'modifica' ? editOwn_(body) : create_(body);
+    if (res._mail) { notify_(res._mail); delete res._mail; }
+    return json_(res);
+  } catch (err) {
+    return json_({ ok: false, errore: 'Non è stato possibile registrare la risposta.' });
+  }
+}
+
+function people_(body) {
+  const people = Array.isArray(body.persone) ? body.persone.slice(0, MAX_PEOPLE) : [];
+  return people.map(p => ({
+    id: clean_(p.id, 20),
+    nome: clean_(p.nome, 60),
+    cognome: clean_(p.cognome, 60),
+    eta: AGES.indexOf(String(p.eta)) >= 0 ? String(p.eta) : 'A',
+    intolleranze: clean_(p.intolleranze, 200),
+  })).filter(p => p.nome && p.cognome);
+}
+
+/* ---------------- email agli sposi ---------------- */
+
+const AGE_LABEL = { A: 'Adulto', '15': 'Dai 3 ai 15 anni', '3': 'Sotto i 3 anni' };
+
+function esc_(v) { return String(v === undefined || v === null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
+
+/** Manda un'email agli sposi quando arriva o cambia una risposta. Se qualcosa va storto, la risposta resta salvata comunque. */
+function notify_(m) {
+  try {
+    const list = m.list || [];
+    const first = list[0] ? list[0].nome + ' ' + list[0].cognome : 'Un invitato';
+    const others = list.length > 1 ? ' + ' + (list.length - 1) : '';
+    const subject = m.kind === 'modifica'
+      ? first + others + ' ha modificato la risposta (' + list.length + (list.length === 1 ? ' persona)' : ' persone)')
+      : first + others + ' ha confermato la partecipazione';
+    const all = readAll_('guests');
+    const tot = { A: 0, '15': 0, '3': 0 };
+    all.forEach(g => { const k = String(g.eta); if (tot[k] !== undefined) tot[k]++; });
+    const origin = m.origine === 'fabio' ? 'Invito di Fabio' : m.origine === 'kristina' ? 'Invito di Kristina' : '';
+    const rows = list.map(p => '<tr><td style="padding:6px 14px 6px 0;font-weight:600">' + esc_(p.nome + ' ' + p.cognome) + '</td><td style="padding:6px 14px 6px 0;color:#7a5a55">' + esc_(AGE_LABEL[p.eta] || 'Adulto') + '</td><td style="padding:6px 0;color:#7a5a55">' + esc_(p.intolleranze || 'Nessuna intolleranza') + '</td></tr>').join('');
+    const html = '<div style="font-family:Georgia,serif;color:#3a2a26;font-size:16px;line-height:1.5;max-width:560px">'
+      + '<p style="font-size:20px;color:#6b1426;margin:0 0 12px">' + esc_(m.kind === 'modifica' ? first + ' ha modificato la risposta' : first + ' ha confermato la partecipazione') + '</p>'
+      + (m.kind === 'modifica' && m.before !== undefined ? '<p style="margin:0 0 10px;color:#7a5a55">Prima erano ' + m.before + (m.before === 1 ? ' persona' : ' persone') + ', ora sono ' + list.length + '.</p>' : '')
+      + '<table style="border-collapse:collapse;margin:0 0 12px">' + rows + '</table>'
+      + (m.msg ? '<p style="margin:0 0 12px;font-style:italic">“' + esc_(m.msg) + '”</p>' : '')
+      + (origin ? '<p style="margin:0 0 12px;color:#7a5a55;font-size:14px">' + origin + '</p>' : '')
+      + '<p style="margin:16px 0 6px">Totale invitati confermati: <b>' + all.length + '</b> · adulti ' + tot.A + ' · 3–15 anni ' + tot['15'] + ' · sotto i 3 anni ' + tot['3'] + '</p>'
+      + '<p style="margin:18px 0"><a href="' + TABLEAU_URL + '" style="background:#6b1426;color:#f6e7c8;text-decoration:none;padding:10px 20px;border-radius:999px;display:inline-block">Vedi il tableau aggiornato</a></p>'
+      + '<p style="font-size:13px;color:#9a8a80">Il tableau si apre con l’account Google webmaster@kristinafabio.it.</p></div>';
+    const text = subject + '\n\n' + list.map(p => '- ' + p.nome + ' ' + p.cognome + ' (' + (AGE_LABEL[p.eta] || 'Adulto') + ')' + (p.intolleranze ? ', ' + p.intolleranze : '')).join('\n')
+      + (m.msg ? '\n\nMessaggio: ' + m.msg : '') + '\n\nTotale confermati: ' + all.length + '\nVedi il tableau aggiornato: ' + TABLEAU_URL;
+    MailApp.sendEmail({ to: NOTIFY_TO.join(','), subject: subject, body: text, htmlBody: html, name: 'Matrimonio Kristina & Fabio' });
+  } catch (err) {
+    console.error('Email non inviata: ' + err);
+  }
+}
+
+/** Da eseguire una volta dall'editor: chiede il permesso di inviare email e manda una prova solo a Fabio. */
+function provaEmail() {
+  MailApp.sendEmail({ to: NOTIFY_TO[0], subject: 'Prova notifiche matrimonio', body: 'Le notifiche delle conferme sono attive. Tableau: ' + TABLEAU_URL, name: 'Matrimonio Kristina & Fabio' });
+}
+
+function withLock_(fn) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { return fn(); } finally { lock.releaseLock(); }
+}
+
+function create_(body) {
+  const list = people_(body);
+  if (!list.length) return { ok: false, errore: 'Nessun invitato valido.' };
+  return withLock_(() => {
+    const now = new Date();
+    const gid = uid_();
+    const chiave = key_();
+    upsert_('groups', {
+      id: gid, etichetta: 'Famiglia ' + list[0].cognome, messaggio: clean_(body.messaggio, 1000),
+      firma: signature_(list), ricevuta: now, origine: clean_(body.origine, 20), chiave: chiave, modificata: '',
+    });
+    const sh = sheet_('guests');
+    const rows = list.map((p, i) => SHEETS.guests.cols.map(c => ({
+      id: uid_(), famiglia: gid, nome: p.nome, cognome: p.cognome, eta: p.eta,
+      intolleranze: p.intolleranze, tavolo: '', ordine: '', creato: now.getTime() + i,
+    })[c]));
+    sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+    return { ok: true, persone: list.length, chiave: chiave, modificabileFino: EDIT_UNTIL.getTime(), _mail: { kind: 'nuova', list: list, msg: clean_(body.messaggio, 1000), origine: clean_(body.origine, 20) } };
+  });
+}
+
+function findOwn_(chiave) {
+  const k = String(chiave || '');
+  if (k.length < 20) return null;
+  return readAll_('groups').find(g => String(g.chiave) === k) || null;
+}
+
+function readOwn_(body) {
+  const g = findOwn_(body.chiave);
+  if (!g) return { ok: false, errore: 'non-trovata' };
+  const persone = readAll_('guests').filter(x => x.famiglia === g.id)
+    .sort((a, b) => Number(a.creato) - Number(b.creato))
+    .map(x => ({ id: x.id, nome: x.nome, cognome: x.cognome, eta: String(x.eta), intolleranze: x.intolleranze }));
+  return { ok: true, persone: persone, messaggio: g.messaggio, modificabile: Date.now() <= EDIT_UNTIL.getTime(), modificabileFino: EDIT_UNTIL.getTime() };
+}
+
+function editOwn_(body) {
+  if (Date.now() > EDIT_UNTIL.getTime()) return { ok: false, errore: 'scaduta' };
+  const list = people_(body);
+  if (!list.length) return { ok: false, errore: 'Nessun invitato valido.' };
+  return withLock_(() => {
+    const g = findOwn_(body.chiave);
+    if (!g) return { ok: false, errore: 'non-trovata' };
+    const now = Date.now();
+    const old = readAll_('guests').filter(x => x.famiglia === g.id);
+    const byId = Object.fromEntries(old.map(x => [String(x.id), x]));
+    const keep = {};
+    list.forEach((p, i) => {
+      const prev = p.id && byId[p.id];
+      if (prev) keep[p.id] = true;
+      upsert_('guests', {
+        id: prev ? prev.id : uid_(), famiglia: g.id, nome: p.nome, cognome: p.cognome, eta: p.eta, intolleranze: p.intolleranze,
+        tavolo: prev ? prev.tavolo : '', ordine: prev ? prev.ordine : '', creato: prev ? prev.creato : now + i,
+      });
+    });
+    old.filter(x => !keep[String(x.id)]).forEach(x => remove_('guests', x.id));
+    upsert_('groups', Object.assign({}, g, {
+      ricevuta: new Date(Number(g.ricevuta) || now), messaggio: clean_(body.messaggio, 1000), firma: signature_(list), modificata: new Date(now),
+    }));
+    return { ok: true, persone: list.length, modificabileFino: EDIT_UNTIL.getTime(), _mail: { kind: 'modifica', list: list, msg: clean_(body.messaggio, 1000), origine: String(g.origine || ''), before: old.length } };
+  });
+}
+
+/* ---------------- Tableau (solo proprietario) ---------------- */
+
+function doGet(e) {
+  const k = (e && e.parameter && e.parameter.k) || '';
+  if (!isOwner_() && !isPlanner_(k)) {
+    return HtmlService.createHtmlOutput('<p style="font:18px Georgia,serif;padding:40px;text-align:center">Questa pagina è riservata agli sposi.</p>')
+      .setTitle('Kristina & Fabio');
+  }
+  const t = HtmlService.createTemplateFromFile('Tableau');
+  t.k = isPlanner_(k) ? k : '';
+  return t.evaluate()
+    .setTitle('Tableau K & F')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+
+function getData(k) {
+  requireOwner_(k);
+  return data_();
+}
+
+function data_() {
+  const groups = readAll_('groups').map(g => { const o = Object.assign({}, g); delete o.chiave; return o; });
+  return { guests: readAll_('guests'), groups: groups, tables: readAll_('tables'), rooms: readAll_('rooms'), items: readAll_('items') };
+}
+
+function saveGuest(g, k) {
+  requireOwner_(k);
+  upsert_('guests', {
+    id: g.id || uid_(), famiglia: clean_(g.famiglia, 40), nome: clean_(g.nome, 60), cognome: clean_(g.cognome, 60),
+    eta: AGES.indexOf(String(g.eta)) >= 0 ? String(g.eta) : 'A', intolleranze: clean_(g.intolleranze, 200),
+    tavolo: clean_(g.tavolo, 40), ordine: g.ordine || '', creato: g.creato || Date.now(),
+  });
+  return data_();
+}
+
+function saveGuests(list, k) {
+  requireOwner_(k);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try { list.forEach(g => saveGuestRow_(g)); } finally { lock.releaseLock(); }
+  return data_();
+}
+
+function saveGuestRow_(g) {
+  upsert_('guests', {
+    id: g.id, famiglia: clean_(g.famiglia, 40), nome: clean_(g.nome, 60), cognome: clean_(g.cognome, 60),
+    eta: AGES.indexOf(String(g.eta)) >= 0 ? String(g.eta) : 'A', intolleranze: clean_(g.intolleranze, 200),
+    tavolo: clean_(g.tavolo, 40), ordine: g.ordine || '', creato: g.creato || Date.now(),
+  });
+}
+
+function deleteGuest(id, k) { requireOwner_(k); remove_('guests', id); return data_(); }
+
+function saveGroup(f, k) {
+  requireOwner_(k);
+  const prev = f.id ? readAll_('groups').find(g => g.id === f.id) : null;
+  upsert_('groups', {
+    id: f.id || uid_(), etichetta: clean_(f.etichetta, 80), messaggio: clean_(f.messaggio, 1000), firma: f.firma || '',
+    ricevuta: f.ricevuta ? new Date(f.ricevuta) : new Date(), origine: f.origine || 'manuale',
+    chiave: prev ? prev.chiave : '', modificata: prev && prev.modificata ? new Date(prev.modificata) : '',
+  });
+  return data_();
+}
+
+function deleteGroup(id, k) {
+  requireOwner_(k);
+  readAll_('guests').filter(g => g.famiglia === id).forEach(g => remove_('guests', g.id));
+  remove_('groups', id);
+  return data_();
+}
+
+function num_(v, min, max, def) {
+  const n = Number(v);
+  if (v === '' || v === null || v === undefined || !isFinite(n)) return def;
+  return Math.max(min, Math.min(max, Math.round(n)));
+}
+
+/** Riga del tavolo: parte dai valori già salvati e cambia solo i campi passati. */
+function tableRow_(t) {
+  const prev = t.id ? (readAll_('tables').find(x => x.id === t.id) || {}) : {};
+  const has = f => Object.prototype.hasOwnProperty.call(t, f);
+  const pick = (f, fn) => has(f) ? fn(t[f]) : (prev[f] === undefined ? '' : prev[f]);
+  return {
+    id: t.id || uid_(),
+    nome: pick('nome', v => clean_(v, 40) || 'Tavolo'),
+    ordine: pick('ordine', v => Number(v) || 0),
+    posti: pick('posti', v => num_(v, 2, 40, 8)),
+    forma: pick('forma', v => SHAPES.indexOf(String(v)) >= 0 ? String(v) : 'tondo'),
+    sala: pick('sala', v => clean_(v, 20)),
+    x: pick('x', v => num_(v, -100000, 100000, '')),
+    y: pick('y', v => num_(v, -100000, 100000, '')),
+    larghezza: pick('larghezza', v => num_(v, 20, 5000, '')),
+    profondita: pick('profondita', v => num_(v, 20, 5000, '')),
+    rotazione: pick('rotazione', v => num_(v, -360, 360, 0)),
+  };
+}
+
+function saveTable(t, k) {
+  requireOwner_(k);
+  upsert_('tables', tableRow_(t));
+  return data_();
+}
+
+/** Salva un tavolo e, nello stesso passaggio, i posti degli invitati che vi siedono. */
+function saveTableAndGuests(t, list, k) {
+  requireOwner_(k);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    upsert_('tables', tableRow_(t));
+    (list || []).forEach(g => saveGuestRow_(g));
+  } finally { lock.releaseLock(); }
+  return data_();
+}
+
+/* ---------------- Mappa: sale ed elementi ---------------- */
+
+function roomRow_(r) {
+  // Forma della sala: elenco di angoli [x, y] in cm (vuoto = rettangolo larghezza × profondità).
+  let pareti = '';
+  try {
+    const pts = JSON.parse(String(r.pareti || '[]'));
+    if (Array.isArray(pts) && pts.length >= 3 && pts.length <= 80) {
+      const ok = pts.map(p => [num_(p && p[0], -100000, 100000, null), num_(p && p[1], -100000, 100000, null)]).filter(p => p[0] !== null && p[1] !== null);
+      if (ok.length >= 3) pareti = JSON.stringify(ok);
+    }
+  } catch (e) { pareti = ''; }
+  return {
+    id: r.id || uid_(), nome: clean_(r.nome, 40) || 'Sala',
+    larghezza: num_(r.larghezza, 100, 100000, 2000), profondita: num_(r.profondita, 100, 100000, 1200), ordine: Number(r.ordine) || 0,
+    pareti: pareti,
+  };
+}
+
+function saveRoom(r, k) {
+  requireOwner_(k);
+  upsert_('rooms', roomRow_(r));
+  return data_();
+}
+
+/** Salva in un colpo solo tutte le modifiche fatte sulla mappa. */
+function saveMap(p, k) {
+  requireOwner_(k);
+  p = p || {};
+  const lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    (p.rooms || []).slice(0, 50).forEach(r => { if (r && r.id && rowIndex_('rooms', r.id) > 0) upsert_('rooms', roomRow_(r)); });
+    (p.tables || []).slice(0, 300).forEach(t => { if (t && t.id && rowIndex_('tables', t.id) > 0) upsert_('tables', tableRow_({ id: t.id, sala: t.sala, x: t.x, y: t.y, larghezza: t.larghezza, profondita: t.profondita, rotazione: t.rotazione })); });
+    (p.items || []).slice(0, 500).forEach(e => { if (e && e.id) upsert_('items', itemRow_(e)); });
+    (p.deleted || []).slice(0, 500).forEach(id => remove_('items', String(id)));
+  } finally { lock.releaseLock(); }
+  return data_();
+}
+
+function deleteRoom(id, k) {
+  requireOwner_(k);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    readAll_('items').filter(e => e.sala === id).forEach(e => remove_('items', e.id));
+    readAll_('tables').filter(t => t.sala === id).forEach(t => upsert_('tables', Object.assign({}, t, { sala: '', x: '', y: '' })));
+    remove_('rooms', id);
+  } finally { lock.releaseLock(); }
+  return data_();
+}
+
+function itemRow_(e) {
+  return {
+    id: clean_(e.id, 24) || uid_(), sala: clean_(e.sala, 20), tipo: ITEM_TYPES.indexOf(String(e.tipo)) >= 0 ? String(e.tipo) : 'arredo',
+    etichetta: clean_(e.etichetta, 60), x: num_(e.x, -100000, 100000, 0), y: num_(e.y, -100000, 100000, 0),
+    larghezza: num_(e.larghezza, 5, 100000, 100), profondita: num_(e.profondita, 5, 100000, 100),
+    rotazione: num_(e.rotazione, -360, 360, 0), forma: e.forma === 'ellisse' ? 'ellisse' : 'rettangolo',
+  };
+}
+
+function saveItem(e, k) {
+  requireOwner_(k);
+  upsert_('items', itemRow_(e));
+  return data_();
+}
+
+function deleteItem(id, k) {
+  requireOwner_(k);
+  remove_('items', id);
+  return data_();
+}
+
+function deleteTable(id, k) {
+  requireOwner_(k);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    readAll_('guests').filter(g => g.tavolo === id).forEach(g => { g.tavolo = ''; saveGuestRow_(g); });
+    remove_('tables', id);
+  } finally { lock.releaseLock(); }
+  return data_();
+}
+
+/** Prova manuale: esegui una volta da Apps Script per creare i fogli. */
+function preparaFogli() {
+  Object.keys(SHEETS).forEach(sheet_);
+}
