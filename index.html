@@ -411,7 +411,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
   const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
   const ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const renderGift = () => {
-    $("giftAcc").innerHTML = ACCOUNTS.map((a, i) => `<div class="acc"><p class="who">${a.holder}</p>
+    $("giftAcc").innerHTML = ACCOUNTS.map((a, i) => `<div class="acc"><div class="ln"><span class="lb">${t("holder")}</span><code>${a.holder}</code></div>
       <div class="ln"><span class="lb">IBAN</span><code>${fmtIban(a.iban)}</code><button class="cp" type="button" data-copy="${a.iban}" aria-label="${t("cp")} IBAN" title="${t("cp")}">${ICO_COPY}</button></div>
       ${a.bic ? `<div class="ln"><span class="lb">BIC</span><code>${a.bic}</code><button class="cp" type="button" data-copy="${a.bic}" aria-label="${t("cp")} BIC" title="${t("cp")}">${ICO_COPY}</button></div>` : ""}</div>`).join("");
   };
@@ -645,8 +645,11 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
   } catch {}
   try {
     const raw = localStorage.getItem("kf-rsvp");
-    if (raw) { sent = true; doneKey = "already"; try { const o = JSON.parse(raw); if (o && o.k) tok = String(o.k); } catch {} }
+    // Le risposte salvate senza chiave (prove fatte prima del tasto "Modifica") non si possono più gestire: si riparte da zero.
+    if (raw) { let o = null; try { o = JSON.parse(raw); } catch {} if (o && o.k) { sent = true; doneKey = "already"; tok = String(o.k); } else localStorage.removeItem("kf-rsvp"); }
   } catch {}
+  // Se la risposta è stata cancellata dagli sposi, questo telefono torna a mostrare "Ci sarò".
+  if (tok) api({ azione: "leggi", chiave: tok }).then(j => { if (j && !j.ok && j.errore === "non-trovata") { forget(); applyLang(); } }).catch(() => {});
   $("copyLink").addEventListener("click", async () => {
     const link = editUrl(), b = $("copyLink");
     try { await navigator.clipboard.writeText(link); }
