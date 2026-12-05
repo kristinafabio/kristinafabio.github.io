@@ -404,16 +404,18 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
   };
   let doneKey = null, doneName = "", sent = false, tok = null, editMode = false;
   // Coordinate per il regalo: compaiono in fondo solo dopo la conferma. Per aggiungere Kristina basta un'altra riga qui.
-  const ACCOUNTS = [
-    { holder: "Casali Fabio", iban: "IT70M0303266500010000246639", bic: "BACRIT21027" },
-  ];
-  const fmtIban = v => v.replace(/(.{4})/g, "$1 ").trim();
+  // Coordinate per il regalo, per lingua: in russo quelle di Kristina (Sberbank), nelle altre lingue l'IBAN di Fabio.
+  // Ogni riga: etichetta, testo mostrato, valore copiato (vuoto = senza tasto copia).
+  const ACCOUNTS = {
+    it: [{ holder: "Casali Fabio", rows: [["IBAN", "IT70 M030 3266 5000 1000 0246 639", "IT70M0303266500010000246639"], ["BIC", "BACRIT21027", "BACRIT21027"]] }],
+    ru: [{ holder: "Кристина Андрейкина", rows: [["Банк", "Сбербанк", ""], ["Карта", "4279 3800 2745 7151", "4279380027457151"], ["Телефон", "+7 985 169-66-66", "+79851696666"]] }],
+  };
   const ICO_COPY = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
   const ICO_OK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   const renderGift = () => {
-    $("giftAcc").innerHTML = ACCOUNTS.map((a, i) => `<div class="acc"><div class="ln"><span class="lb">${t("holder")}</span><code>${a.holder}</code></div>
-      <div class="ln"><span class="lb">IBAN</span><code>${fmtIban(a.iban)}</code><button class="cp" type="button" data-copy="${a.iban}" aria-label="${t("cp")} IBAN" title="${t("cp")}">${ICO_COPY}</button></div>
-      ${a.bic ? `<div class="ln"><span class="lb">BIC</span><code>${a.bic}</code><button class="cp" type="button" data-copy="${a.bic}" aria-label="${t("cp")} BIC" title="${t("cp")}">${ICO_COPY}</button></div>` : ""}</div>`).join("");
+    const list = ACCOUNTS[lang] || ACCOUNTS.it;
+    $("giftAcc").innerHTML = list.map(a => `<div class="acc"><div class="ln"><span class="lb">${t("holder")}</span><code>${a.holder}</code></div>
+      ${a.rows.map(([lb, shown, val]) => `<div class="ln"><span class="lb">${lb}</span><code>${shown}</code>${val ? `<button class="cp" type="button" data-copy="${val}" aria-label="${t("cp")} ${lb}" title="${t("cp")}">${ICO_COPY}</button>` : ""}</div>`).join("")}</div>`).join("");
   };
   document.addEventListener("click", async e => {
     const b = e.target.closest("[data-copy]"); if (!b) return;
