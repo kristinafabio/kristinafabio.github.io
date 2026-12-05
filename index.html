@@ -201,12 +201,25 @@ body.locked{overflow:hidden}
 .editrow{font-size:16px;font-style:normal;color:var(--pink)}
 .editrow code{display:inline-block;margin:6px 0 10px;font:15px/1.4 "Cormorant Garamond",serif;font-weight:600;overflow-wrap:anywhere;color:var(--bur)}
 .sig{margin:30px 0 0;font:400 30px/1 "Pinyon Script",cursive;color:var(--gold)}
+.gift{margin:34px auto 0;max-width:420px;padding:22px 0 0;border-top:1px solid rgb(176 141 74/.45)}
+.gift[hidden]{display:none}
+.gift-t{margin:0 0 16px;font-style:italic;font-size:16px;line-height:1.5;color:var(--pink,#7a5a55)}
+.acc{margin:0 0 14px;font-size:15px}
+.acc .who{margin:0 0 6px;font-weight:600;color:var(--bur);letter-spacing:.02em}
+.acc .ln{display:flex;align-items:center;justify-content:center;gap:2px 8px;flex-wrap:wrap;margin:10px 0 0}
+.acc .lb{flex-basis:100%;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.acc code{font:600 clamp(13px,3.6vw,16px)/1.3 "Cormorant Garamond",serif;color:var(--bur);letter-spacing:0;white-space:nowrap}
+.acc .cp{flex:none;min-height:32px;padding:0 12px;border:1px solid var(--gold);background:#fff;border-radius:999px;cursor:pointer;color:var(--bur);font-size:14px}
 </style>
     <p class="rsvp-by" data-t="by">Ti chiediamo di confermare la tua presenza<br>entro e non oltre il <strong>31 dicembre 2026</strong></p>
     <div><button class="cta" id="rsvpBtn" type="button">Ci sarò</button></div>
     <p class="done" id="doneLine"></p>
     <div class="done editrow" id="editRow"><span id="editLinkT"></span><br><code id="editLink"></code><br><button class="copy" type="button" id="copyLink"></button></div>
     <p class="sig" data-t="sig">con amore, K &amp; F</p>
+    <div class="gift" id="gift" hidden>
+      <p class="gift-t" data-t="gift"></p>
+      <div id="giftAcc"></div>
+    </div>
   </article>
 </section>
 
@@ -316,6 +329,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
       sent: "Risposta inviata ✓", already: "Hai già inviato la tua risposta: grazie!", writeUs: "Se devi cambiare qualcosa, scrivici.",
       editBtn: "Modifica la risposta", editTitle: "Modifica la risposta", save: "Salva le modifiche", saving: "Salvataggio…",
       saved: n => `Grazie ${n}, abbiamo aggiornato la tua risposta.`, editUntil: "Puoi modificarla fino al 31 marzo 2027.",
+      gift: "Avervi con noi è già il regalo più bello. Se volete comunque lasciarci un pensiero, ci aiuterà a costruire il nostro futuro.", holder: "Intestatario", cp: "Copia", cpd: "Copiato ✓",
       editLink: "Per modificarla da un altro telefono, conserva questo link:", copyLink: "Copia il link", copied: "Link copiato ✓",
       editClosed: "Le modifiche sono chiuse. Se cambia qualcosa, scrivici.", errLoad: "Non riusciamo a recuperare la tua risposta. Riprova tra poco.",
       notFound: "Non troviamo più questa risposta: puoi inviarne una nuova.",
@@ -342,6 +356,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
       sent: "Reply sent ✓", already: "You have already sent your reply — thank you!", writeUs: "If anything changes, just let us know.",
       editBtn: "Edit your reply", editTitle: "Edit your reply", save: "Save changes", saving: "Saving…",
       saved: n => `Thank you, ${n}! We have updated your reply.`, editUntil: "You can edit it until 31 March 2027.",
+      gift: "Having you with us is already the most beautiful gift. Should you still wish to leave us a token, it will help us build our future together.", holder: "Account holder", cp: "Copy", cpd: "Copied ✓",
       editLink: "To edit it from another phone, keep this link:", copyLink: "Copy link", copied: "Link copied ✓",
       editClosed: "Changes are now closed. If anything changes, just let us know.", errLoad: "We couldn't load your reply. Please try again shortly.",
       notFound: "We can no longer find this reply: you can send a new one.",
@@ -368,6 +383,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
       sent: "Ответ отправлен ✓", already: "Вы уже отправили ответ — спасибо!", writeUs: "Если что-то изменится, напишите нам.",
       editBtn: "Изменить ответ", editTitle: "Изменить ответ", save: "Сохранить изменения", saving: "Сохранение…",
       saved: n => `Спасибо, ${n}! Мы обновили ваш ответ.`, editUntil: "Изменить ответ можно до 31 марта 2027 года.",
+      gift: "Ваше присутствие — уже самый прекрасный подарок. Если вы всё же захотите оставить нам знак внимания, он поможет нам строить наше будущее.", holder: "Получатель", cp: "Копировать", cpd: "Скопировано ✓",
       editLink: "Чтобы изменить ответ с другого телефона, сохраните эту ссылку:", copyLink: "Скопировать ссылку", copied: "Ссылка скопирована ✓",
       editClosed: "Изменения больше не принимаются. Если что-то изменится, напишите нам.", errLoad: "Не удалось загрузить ваш ответ. Попробуйте чуть позже.",
       notFound: "Этот ответ больше не найден: вы можете отправить новый.",
@@ -386,8 +402,26 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
     return n + " " + forms[n === 1 ? 0 : 1];
   };
   let doneKey = null, doneName = "", sent = false, tok = null, editMode = false;
+  // Coordinate per il regalo: compaiono in fondo solo dopo la conferma. Per aggiungere Kristina basta un'altra riga qui.
+  const ACCOUNTS = [
+    { holder: "Casali Fabio", iban: "IT70M0303266500010000246639", bic: "BACRIT21027" },
+  ];
+  const fmtIban = v => v.replace(/(.{4})/g, "$1 ").trim();
+  const renderGift = () => {
+    $("giftAcc").innerHTML = ACCOUNTS.map((a, i) => `<div class="acc"><p class="who">${a.holder}</p>
+      <div class="ln"><span class="lb">IBAN</span><code>${fmtIban(a.iban)}</code><button class="cp" type="button" data-copy="${a.iban}">${t("cp")}</button></div>
+      ${a.bic ? `<div class="ln"><span class="lb">BIC / SWIFT</span><code>${a.bic}</code><button class="cp" type="button" data-copy="${a.bic}">${t("cp")}</button></div>` : ""}</div>`).join("");
+  };
+  document.addEventListener("click", async e => {
+    const b = e.target.closest("[data-copy]"); if (!b) return;
+    const v = b.dataset.copy;
+    try { await navigator.clipboard.writeText(v); }
+    catch { const ta = document.createElement("textarea"); ta.value = v; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch {} ta.remove(); }
+    b.textContent = t("cpd"); setTimeout(() => { b.textContent = t("cp"); }, 2200);
+  });
   const updateDone = () => {
     const dl = $("doneLine"), er = $("editRow"), b = $("rsvpBtn"), open = sent && tok && canEdit();
+    $("gift").hidden = !sent; if (sent) renderGift();
     if (!sent) { dl.style.display = er.style.display = "none"; b.disabled = false; b.textContent = t("cta"); return; }
     let msg = doneKey === "saved" ? t("saved")(doneName) : doneKey === "thanks" ? t("thanks")(doneName) : t("already");
     msg += " " + (open ? t("editUntil") : tok ? t("editClosed") : t("writeUs"));
