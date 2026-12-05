@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no, address=no, email=no, date=no">
+<style>a[x-apple-data-detectors]{color:inherit!important;text-decoration:none!important;font:inherit!important;pointer-events:none!important;cursor:default!important}</style>
 <title>Kristina &amp; Fabio · 19 giugno 2027</title>
 <meta name="robots" content="noindex, nofollow">
 <meta name="description" content="Kristina e Fabio annunciano il loro matrimonio: 19 giugno 2027, Torre San Marco, Gardone Riviera.">
@@ -447,11 +449,15 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
   const envRO = new ResizeObserver(drawEnv); envRO.observe(env);
 
   const audio = new Audio("lujon.mp3");
-  audio.loop = true; audio.volume = 0;
+  audio.loop = true; try { audio.volume = 0; } catch {}
   let fadeT = null;
-  const fadeTo = v => { clearInterval(fadeT); fadeT = setInterval(() => {
-    const d = v - audio.volume; if (Math.abs(d) < .03) { audio.volume = v; clearInterval(fadeT); if (!v) audio.pause(); return; }
-    audio.volume = Math.max(0, Math.min(1, audio.volume + Math.sign(d) * .03)); }, 60); };
+  // Su iPhone il volume non si può cambiare da codice: la dissolvenza è facoltativa, lo stop è sempre garantito.
+  let vol = 0;
+  const fadeTo = v => { clearInterval(fadeT); let n = 0; fadeT = setInterval(() => {
+    const d = v - vol; n++;
+    if (Math.abs(d) < .03 || n > 40) { vol = v; try { audio.volume = v; } catch {} clearInterval(fadeT); if (!v) audio.pause(); return; }
+    vol = Math.max(0, Math.min(1, vol + Math.sign(d) * .03)); try { audio.volume = vol; } catch {} }, 50); };
+  const stopMusic = () => { clearInterval(fadeT); audio.pause(); vol = 0; try { audio.volume = 0; } catch {} };
   const play = () => { audio.play().then(() => { fadeTo(.7); music.classList.remove("muted"); music.setAttribute("aria-label", t("musicOn")); }).catch(() => music.classList.add("muted")); };
 
   let opened = false, timers = [];
@@ -470,7 +476,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
   });
   backBtn.addEventListener("click", () => {
     timers.forEach(clearTimeout); timers = [];
-    closeBox(); clearInterval(fadeT); audio.pause(); audio.volume = 0; try { audio.currentTime = 0; } catch {}
+    closeBox(); stopMusic(); try { audio.currentTime = 0; } catch {}
     invite.classList.remove("show"); music.classList.remove("on"); backBtn.classList.remove("on");
     scene.classList.add("noanim"); env.classList.remove("open");
     scene.style.display = ""; void scene.offsetWidth;
@@ -478,9 +484,14 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
     document.body.classList.add("locked"); window.scrollTo(0, 0);
     opened = false;
   });
+  // Se l'invitato cambia scheda o app, la musica si ferma (riparte toccando il tasto musica).
+  document.addEventListener("visibilitychange", () => { if (document.hidden && !audio.paused) { stopMusic(); music.classList.add("muted"); music.setAttribute("aria-label", t("musicOff")); } });
+  window.addEventListener("pagehide", stopMusic);
   music.addEventListener("click", () => {
     if (audio.paused || music.classList.contains("muted")) play();
-    else { fadeTo(0); music.classList.add("muted"); music.setAttribute("aria-label", t("musicOff")); }
+    else { const iosFixed = (() => { try { const o = audio.volume; audio.volume = o > .5 ? .2 : .8; const ok = audio.volume !== o; audio.volume = o; return !ok; } catch { return true; } })();
+      if (iosFixed) stopMusic(); else fadeTo(0);
+      music.classList.add("muted"); music.setAttribute("aria-label", t("musicOff")); }
   });
 
   // Ospiti
