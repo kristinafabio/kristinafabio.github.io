@@ -1,0 +1,1048 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tableau K &amp; F</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lo stesso registro dell'invito, ma da scrivania: ordinato, calmo, preciso.
+   IDEA: il quaderno degli sposi per il tableau de mariage — elenco a sinistra, tavoli rotondi da 8 sul piano.
+   PICTURE: i tavoli stessi, disegnati dall'alto con i posti occupati.
+   COLOUR and TYPE: avorio, burgundy, oro antico; Cormorant Garamond, Pinyon Script solo per i titoli.
+   LAYOUT: menu laterale (in alto sul telefono), contenuto a destra. */
+:root{color-scheme:light dark;--bg:light-dark(#f3efe7,#17110f);--paper:light-dark(#fbf8f1,#211816);--ink:light-dark(#3a2a26,#efe4d6);--mute:light-dark(#7a6a60,#b7a596);--line:light-dark(#e6dbc6,#3a2c27);--bur:light-dark(#6b1426,#d06a7c);--bur-bg:#6b1426;--gold:#b08d4a;--soft:light-dark(#f4ead6,#2b201c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Cormorant Garamond",Garamond,Georgia,serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h1,h2{font-weight:500;line-height:1.1;margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+.side{background:var(--bur-bg);color:#f3e3c4;padding:28px 18px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{font:400 40px/1 "Pinyon Script",cursive;color:#f3e3c4;margin:0 0 2px 8px}
+.brand-sub{margin:0 0 22px 10px;font-style:italic;font-size:16px;opacity:.8}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:48px;padding:0 14px;border:0;border-radius:4px;background:none;color:inherit;font-size:20px;cursor:pointer;text-align:left}
+.nav:hover{background:rgb(255 255 255/.07)}
+.nav[aria-current=page]{background:#f3e3c4;color:#6b1426}
+.nav b{font:600 15px/1 "Cormorant Garamond",serif;background:rgb(255 255 255/.15);padding:4px 9px;border-radius:99px}
+.nav[aria-current=page] b{background:rgb(107 20 38/.12)}
+.side .foot{margin-top:auto;font-size:14px;opacity:.75;padding:0 10px}
+main{padding:clamp(18px,3.5vw,44px);max-width:1240px;width:100%}
+select{-webkit-appearance:none;appearance:none;background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);background-position:calc(100% - 19px) 52%,calc(100% - 13px) 52%;background-size:6px 6px,6px 6px;background-repeat:no-repeat;padding-right:38px!important;cursor:pointer}
+.status{margin:0 0 18px;padding:10px 14px;border:1px solid var(--gold);background:var(--soft);border-radius:4px;font-size:16px;display:none}
+.status.on{display:block}
+@media(max-width:820px){
+  .app{grid-template-columns:1fr}
+  .side{position:sticky;top:0;z-index:20;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:6px}
+  .brand{font-size:28px;margin:0 6px 0 4px}.brand-sub,.side .foot{display:none}
+  .nav{flex:1;justify-content:center;font-size:18px;min-height:44px;padding:0 8px}
+}
+</style>
+<div class="app">
+  <aside class="side">
+    <p class="brand">K &amp; F</p>
+    <p class="brand-sub">Tableau de mariage · 19.06.2027</p>
+    <button class="nav" id="navInv" type="button" data-view="invitati">Invitati <b id="navInvN">0</b></button>
+    <button class="nav" id="navTav" type="button" data-view="tavoli">Tavoli <b id="navTavN">0</b></button>
+    <button class="nav" id="navMap" type="button" data-view="mappa">Mappa <b id="navMapN">0</b></button>
+    <p class="foot">Tavoli tondi, rettangolari o quadrati, con i posti che vuoi, e la mappa della sala in centimetri. Le modifiche si salvano nel foglio Google “Matrimonio K&amp;F”.</p>
+  </aside>
+  <main>
+    <p class="status" id="status"></p>
+
+<style>
+.head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:22px}
+.head h1{font-size:clamp(34px,4.6vw,46px);color:var(--bur)}
+.head p{margin:4px 0 0;color:var(--mute);font-style:italic}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--gold);border-radius:999px;background:var(--paper);color:var(--bur);cursor:pointer;font-size:17px;font-weight:600}
+.btn.pri{background:var(--bur-bg);color:#f6e7c8;border-color:var(--bur-bg)}
+.btn:hover{filter:brightness(1.05)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:15px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.tile .n{font:600 clamp(34px,5vw,48px)/1 "Cormorant Garamond",serif;color:var(--bur);font-variant-numeric:lining-nums}
+.tile .l{display:block;margin-top:6px;font-size:16px;color:var(--mute)}
+.tile.tot{background:var(--bur-bg);border-color:var(--bur-bg)}.tile.tot .n,.tile.tot .l{color:#f6e7c8}
+@media(max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sub{display:flex;flex-wrap:wrap;gap:6px 18px;margin:-12px 0 22px;color:var(--mute);font-size:16px}
+.search{width:min(100%,360px);min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:16px}
+.fam{background:var(--paper);border:1px solid var(--line);border-radius:6px;margin:0 0 14px;overflow:hidden}
+.fam-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 14px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--soft)}
+.fam-h h2{font-size:22px;color:var(--bur)}
+.fam-h .meta{color:var(--mute);font-size:15px}
+.msg{margin:0;padding:10px 16px;border-bottom:1px solid var(--line);font-style:italic;color:var(--mute);font-size:16px}
+.row{display:grid;grid-template-columns:minmax(0,1.4fr) auto minmax(0,1.2fr) 150px auto;align-items:center;gap:10px 14px;padding:10px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row .nm{font-size:19px;font-weight:600}
+.age{display:inline-block;font-size:14px;padding:2px 10px;border-radius:99px;border:1px solid var(--gold);white-space:nowrap}
+.age.A{background:var(--bur-bg);color:#f6e7c8;border-color:var(--bur-bg)}
+.age.k15{background:#f0e1bf;color:#5b4210}
+.age.k3{background:transparent}
+.intol{font-size:15px;color:var(--mute)}.intol b{color:var(--bur);font-weight:600}
+.row select{min-height:40px;border:1px solid var(--line);border-radius:4px;background-color:var(--paper);padding:0 8px;font-size:15px;width:100%}
+.ico{width:40px;height:40px;border:0;background:none;border-radius:50%;cursor:pointer;color:var(--mute);font-size:18px}
+.ico:hover{background:var(--soft);color:var(--bur)}
+.acts{display:flex}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr) auto;}.row .intol,.row select{grid-column:1/-1}.row .acts{grid-row:1;grid-column:2}.row .age{grid-column:1;justify-self:start}}
+.empty{padding:40px 20px;text-align:center;border:1px dashed var(--gold);border-radius:6px;color:var(--mute);background:var(--paper)}
+.empty strong{display:block;font:400 32px/1.2 "Pinyon Script",cursive;color:var(--bur);margin-bottom:6px}
+</style>
+    <section id="vInvitati" hidden>
+      <div class="head">
+        <div><h1>Elenco invitati</h1><p>Le conferme arrivate dal sito, famiglia per famiglia. <span id="upd"></span></p></div>
+        <div class="btns"><button class="btn" type="button" id="btnRefresh">Aggiorna</button><button class="btn pri" type="button" id="btnAdd">Aggiungi a mano</button></div>
+      </div>
+      <div class="tiles">
+        <div class="tile tot"><div class="n" id="tTot">0</div><span class="l">persone in totale</span></div>
+        <div class="tile"><div class="n" id="tA">0</div><span class="l">adulti</span></div>
+        <div class="tile"><div class="n" id="t15">0</div><span class="l">dai 3 ai 15 anni</span></div>
+        <div class="tile"><div class="n" id="t3">0</div><span class="l">sotto i 3 anni</span></div>
+      </div>
+      <p class="sub"><span id="sFam"></span><span id="sIntol"></span><span id="sFree"></span></p>
+      <p style="margin:0 0 16px"><input class="search" id="q" type="search" placeholder="Cerca per nome o cognome" aria-label="Cerca invitati"></p>
+      <div id="famList"></div>
+    </section>
+
+<style>
+.tb-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:-8px 0 20px;color:var(--mute);font-size:16px}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:900px){.layout{grid-template-columns:1fr}}
+.pool{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+@media(max-width:900px){.pool{position:static;max-height:none}}
+.pool h2{font-size:22px;color:var(--bur);margin-bottom:4px}
+.pool .hint{font-size:14px;color:var(--mute);font-style:italic;margin:0 0 10px}
+.pool.over{outline:2px dashed var(--gold)}
+.chip{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;margin:0 0 6px;padding:4px 10px;border:1px solid var(--line);border-radius:4px;background:var(--bg);cursor:grab;text-align:left;font-size:16px}
+.chip .dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--bur-bg)}
+.chip .dot.k15{background:var(--gold)}.chip .dot.k3{background:none;border:1.5px solid var(--gold)}
+.chip.sel{border-color:var(--bur);box-shadow:0 0 0 2px var(--bur) inset;background:var(--soft)}
+.chip small{margin-left:auto;color:var(--mute);font-size:13px}
+.pool .fam-lbl{font-size:13px;color:var(--mute);margin:10px 0 4px;font-style:italic}
+.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:16px}
+.tcard{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:12px 14px 14px;transition:box-shadow .15s}
+.tcard.over{box-shadow:0 0 0 2px var(--gold)}
+.tcard.full{border-color:var(--gold)}
+.th{display:flex;align-items:center;gap:6px}
+.th input{flex:1;border:0;border-bottom:1px dashed transparent;background:none;font:600 21px/1.2 "Cormorant Garamond",serif;color:var(--bur);padding:4px 0}
+.th input:hover,.th input:focus{border-bottom-color:var(--gold);outline:none}
+.cnt{font-size:15px;color:var(--mute);white-space:nowrap}.cnt.full{color:var(--bur);font-weight:600}
+.plan{position:relative;width:100%;margin:8px auto 6px;container-type:inline-size}
+.plan svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.seat{position:absolute;transform:translate(-50%,-50%);aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--gold);background:var(--paper);color:#5b2a1e;font:600 var(--fs,14px)/1 "Cormorant Garamond",serif;display:grid;place-items:center;padding:0;cursor:pointer;transition:transform .12s,box-shadow .12s}
+.seat.on{border-style:solid;cursor:grab}
+.seat.A{background:#6b1426;color:#f6e7c8;border-color:#6b1426}
+.seat.k15{background:#e9d3a2}
+.seat.k3{background:var(--paper)}
+.seat.over,.seats li.over{box-shadow:0 0 0 3px var(--bur);transform:translate(-50%,-50%) scale(1.12)}
+.seats li.over{transform:none;background:var(--soft)}
+.seat.sel{box-shadow:0 0 0 3px var(--bur),0 0 0 6px rgb(176 141 74/.5)}
+.picking .seat:not(.on){border-color:var(--bur);background:#fff6ee}
+.seat:focus-visible{outline:2px solid var(--bur);outline-offset:2px}
+.seats li .num{width:22px;flex:none;color:var(--mute);font-size:14px;text-align:right}
+.seats li{cursor:grab}
+.seats li.sel{background:var(--soft)}
+.seats li.warn{color:var(--bur)}
+.th .ico{flex:none}
+.shapes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.shapes button{display:flex;flex-direction:column;align-items:center;gap:6px;min-height:92px;padding:10px 6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);cursor:pointer;font-size:16px;color:var(--ink,#3a2a26)}
+.shapes button[aria-pressed=true]{border-color:var(--bur);box-shadow:0 0 0 2px var(--bur) inset;background:var(--soft);color:var(--bur);font-weight:600}
+.shapes svg{width:58px;height:40px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:44px;height:44px;border:1px solid var(--gold);border-radius:50%;background:var(--paper);color:var(--bur);font-size:22px;cursor:pointer;flex:none}
+.stepper input{text-align:center;font-size:20px;font-weight:600;max-width:90px}
+.tprev{margin:14px auto 0;max-width:260px}
+.tnote{font-size:15px;color:var(--mute);margin:8px 0 0}
+.seats{list-style:none;margin:6px 0 0;padding:0}
+.seats li{display:flex;align-items:center;gap:8px;min-height:34px;border-top:1px solid var(--line);font-size:16px}
+.seats li span.n{flex:1}
+.seats li .ico{width:34px;height:34px;font-size:16px}
+.place{width:100%;margin-top:10px;min-height:40px;border:1px dashed var(--gold);background:none;border-radius:4px;color:var(--bur);cursor:pointer;font-size:16px;display:none}
+.picking .place{display:block}
+</style>
+    <section id="vTavoli" hidden>
+      <div class="head">
+        <div><h1>Disposizione tavoli</h1><p>Trascina un invitato su un posto: puoi spostarlo nello stesso tavolo o su un altro, e se il posto è occupato i due si scambiano. Da telefono: tocca un nome, poi tocca il posto.</p></div>
+        <div class="btns"><button class="btn pri" type="button" id="btnAuto">Disponi automaticamente</button><button class="btn" type="button" id="btnTable">Aggiungi tavolo</button></div>
+      </div>
+      <p class="tb-bar"><span id="tbInfo"></span></p>
+      <div class="layout">
+        <aside class="pool" id="pool" aria-label="Invitati da sistemare"></aside>
+        <div class="tables" id="tables"></div>
+      </div>
+    </section>
+<style>
+.mlayout{display:grid;grid-template-columns:220px minmax(0,1fr) 250px;gap:16px;align-items:start}
+.mlayout[hidden]{display:none}
+@media(max-width:1200px){.mlayout{grid-template-columns:200px minmax(0,1fr)}.mprops{grid-column:1/-1}}
+@media(max-width:760px){.mlayout{grid-template-columns:1fr}}
+.mside,.mprops{background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:14px}
+.mside h3,.mprops h3{font:600 19px/1.2 "Cormorant Garamond",serif;color:var(--bur);margin:0 0 8px}
+.mside h3+p{margin:-4px 0 8px;font-size:14px;color:var(--mute);font-style:italic}
+.mside .sec{margin-top:16px}
+.pal{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.pal button,.mt{display:flex;align-items:center;gap:6px;min-height:40px;padding:4px 8px;border:1px solid var(--line);border-radius:4px;background:var(--bg);cursor:grab;font-size:15px;text-align:left;width:100%}
+.pal button:hover,.mt:hover{border-color:var(--gold)}
+.pal svg,.mt svg{width:22px;height:22px;flex:none}
+.mt{margin:0 0 6px}
+.mt small{margin-left:auto;color:var(--mute);font-size:13px}
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 8px;font-size:15px;color:var(--mute)}
+.mbar .zb{width:38px;height:38px;border:1px solid var(--gold);border-radius:50%;background:var(--paper);color:var(--bur);font-size:20px;cursor:pointer}
+.mbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.mwrap{position:relative;overflow:auto;max-height:calc(100vh - 210px);min-height:360px;background:light-dark(#ece6da,#120d0b);border:1px solid var(--line);border-radius:6px}
+.mwrap .obj,.mwrap [data-h]{touch-action:none}
+.mwrap svg{display:block;margin:0 auto;user-select:none;-webkit-user-select:none}
+.mwrap.over{outline:2px dashed var(--gold)}
+.obj{cursor:move}
+.hnd{cursor:nwse-resize}.hrot{cursor:grab}
+.mprops label{display:block;font-weight:600;font-size:14px;margin:10px 0 3px}
+.mprops input,.mprops select{width:100%;min-height:38px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background-color:var(--bg);font-size:16px}
+.mprops .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mprops .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.mprops .acts .btn{min-height:38px;padding:0 14px;font-size:15px}
+.mprops p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.mprops ol{margin:6px 0 0;padding-left:22px;font-size:15px}
+.mwrap.walls .obj{opacity:.45;pointer-events:none}
+.wl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px 8px;margin:8px 0 0}
+.wl span{font-size:14px;color:var(--mute)}.wl b{font-weight:600;color:var(--bur);font-size:15px}
+.wl input{min-height:34px!important;padding:4px 8px!important}
+.wl .on b{text-decoration:underline}
+.btn.tog[aria-pressed=true]{background:var(--bur-bg);color:#f6e7c8;border-color:var(--bur-bg)}
+.roomsel{min-height:44px;border:1px solid var(--gold);border-radius:999px;background-color:var(--paper);color:var(--bur);padding:0 18px;font-size:17px;font-weight:600}
+</style>
+    <section id="vMappa" hidden>
+      <div class="head">
+        <div><h1>Mappa della sala</h1><p>Disegna la sala in centimetri, posiziona i tavoli e aggiungi palco, colonne, porte e arredi. Trascina per spostare, usa le maniglie per ridimensionare e ruotare.</p></div>
+        <div class="btns"><select class="roomsel" id="roomSel" aria-label="Sala"></select><button class="btn" type="button" id="btnRoomEdit">Misure sala</button><button class="btn" type="button" id="btnRoomNew">Nuova sala</button><button class="btn pri" type="button" id="btnPrint">Stampa mappa</button></div>
+      </div>
+      <div id="mEmpty"></div>
+      <div class="mlayout" id="mLayout">
+        <aside class="mside">
+          <h3>Tavoli da posizionare</h3><p>Trascinali sulla mappa o toccali.</p>
+          <div id="mTables"></div>
+          <div class="sec"><h3>Elementi</h3><p>Trascinali sulla mappa o toccali.</p><div class="pal" id="mPal"></div></div>
+        </aside>
+        <div>
+          <div class="mbar"><button class="zb" type="button" id="zOut" aria-label="Riduci">−</button><span id="zLbl">100%</span><button class="zb" type="button" id="zIn" aria-label="Ingrandisci">+</button><button class="btn" type="button" id="zFit" style="min-height:38px;padding:0 14px;font-size:15px">Adatta</button><button class="btn tog" type="button" id="wallBtn" aria-pressed="false" style="min-height:38px;padding:0 14px;font-size:15px">Modifica muri</button><label><input type="checkbox" id="snap" checked> Aggancia alla griglia (10 cm)</label><span id="mInfo"></span></div>
+          <div class="mwrap" id="mWrap"><svg id="mSvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+        </div>
+        <aside class="mprops" id="mProps"></aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgb(25 8 12/.55);display:none;place-items:center;padding:16px;overflow:auto}
+.ov.on{display:grid}
+.box{width:100%;max-width:560px;background:var(--paper);border-radius:6px;padding:26px clamp(18px,4vw,30px);box-shadow:0 30px 60px rgb(0 0 0/.35);position:relative}
+.box h2{font:400 38px/1 "Pinyon Script",cursive;color:var(--bur);margin:0 0 6px}
+.box p.l{margin:0 0 14px;color:var(--mute);font-size:16px}
+.box label{display:block;font-weight:600;font-size:15px;margin:12px 0 4px}
+.box input,.box textarea,.box select{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:4px;background-color:var(--bg);font-size:16px}
+.box textarea{min-height:180px;resize:vertical;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:460px){.two{grid-template-columns:1fr}}
+.prev{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-radius:4px;font-size:16px}
+.prev ol{margin:6px 0 0;padding-left:22px}
+.prev .warn{color:var(--bur);font-weight:600}
+.bx-acts{display:flex;justify-content:flex-end;gap:10px;margin-top:18px;flex-wrap:wrap}
+.x{position:absolute;top:10px;right:10px;width:44px;height:44px;border:0;background:none;font-size:26px;cursor:pointer;color:var(--mute)}
+</style>
+<div class="ov" id="ovAdd" role="dialog" aria-modal="true" aria-labelledby="addT">
+  <form class="box" id="addForm">
+    <button class="x" type="button" data-close aria-label="Chiudi">×</button>
+    <h2 id="addT">Invitato</h2>
+    <div class="two"><div><label for="fN">Nome</label><input id="fN" required></div><div><label for="fC">Cognome</label><input id="fC" required></div></div>
+    <label for="fA">Età</label>
+    <select id="fA"><option value="A">Adulto</option><option value="15">Dai 3 ai 15 anni</option><option value="3">Sotto i 3 anni</option></select>
+    <label for="fI">Intolleranze o allergie</label><input id="fI">
+    <label for="fG">Famiglia</label><select id="fG"></select>
+    <div class="bx-acts"><button class="btn" type="button" data-close>Annulla</button><button class="btn pri" type="submit" id="addOk">Salva</button></div>
+  </form>
+</div>
+
+<div class="ov" id="ovRoom" role="dialog" aria-modal="true" aria-labelledby="roomT">
+  <form class="box" id="roomForm">
+    <button class="x" type="button" data-close aria-label="Chiudi">×</button>
+    <h2 id="roomT">Nuova sala</h2>
+    <label for="rN">Nome della sala</label><input id="rN" required maxlength="40" placeholder="Sala 1">
+    <label for="rS">Forma della sala</label>
+    <select id="rS"><option value="keep">Mantieni la forma attuale</option><option value="rett">Rettangolare</option><option value="L">A forma di L</option><option value="U">Con una rientranza (U)</option><option value="T">A forma di T</option></select>
+    <div class="two"><div><label for="rW">Larghezza (cm)</label><input id="rW" type="number" min="100" step="10" inputmode="numeric" required></div><div><label for="rD">Profondità (cm)</label><input id="rD" type="number" min="100" step="10" inputmode="numeric" required></div></div>
+    <p class="tnote" id="rNote"></p>
+    <div class="bx-acts"><button class="btn" type="button" id="rDel" style="margin-right:auto">Elimina sala</button><button class="btn" type="button" data-close>Annulla</button><button class="btn pri" type="submit">Salva</button></div>
+  </form>
+</div>
+<div class="ov" id="ovTable" role="dialog" aria-modal="true" aria-labelledby="tabT">
+  <form class="box" id="tabForm">
+    <button class="x" type="button" data-close aria-label="Chiudi">×</button>
+    <h2 id="tabT">Nuovo tavolo</h2>
+    <label for="tN">Nome del tavolo</label><input id="tN" required maxlength="40">
+    <label id="tFl">Forma</label>
+    <div class="shapes" role="group" aria-labelledby="tFl">
+      <button type="button" data-shape="tondo"><svg viewBox="0 0 58 40"><circle cx="29" cy="20" r="16" fill="var(--soft)" stroke="var(--gold)"/></svg>Tondo</button>
+      <button type="button" data-shape="rettangolare"><svg viewBox="0 0 58 40"><rect x="3" y="10" width="52" height="20" rx="2" fill="var(--soft)" stroke="var(--gold)"/></svg>Rettangolare</button>
+      <button type="button" data-shape="quadrato"><svg viewBox="0 0 58 40"><rect x="13" y="4" width="32" height="32" rx="2" fill="var(--soft)" stroke="var(--gold)"/></svg>Quadrato</button>
+    </div>
+    <label for="tP">Numero di posti</label>
+    <div class="stepper"><button type="button" data-step="-1" aria-label="Un posto in meno">−</button><input id="tP" type="number" min="2" max="40" inputmode="numeric" required><button type="button" data-step="1" aria-label="Un posto in più">+</button></div>
+    <p class="tnote" id="tNote"></p>
+    <div class="tprev" id="tPrev"></div>
+    <div class="bx-acts"><button class="btn" type="button" data-close>Annulla</button><button class="btn pri" type="submit">Salva tavolo</button></div>
+  </form>
+</div>
+
+<script>
+{
+  const DEF_SEATS = 8;
+  const AGE = { A: "Adulto", "15": "Dai 3 ai 15 anni", "3": "Sotto i 3 anni" };
+  const ACLS = { A: "A", "15": "k15", "3": "k3" };
+  const $ = id => document.getElementById(id);
+  const esc = t => String(t ?? "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const S = { guests: new Map(), groups: new Map(), tables: new Map(), rooms: new Map(), items: new Map() };
+  let view = "invitati", picked = null, busy = 0, lastLoad = 0;
+
+  // ---------- server (Google Apps Script) ----------
+  const KEY = <?!= JSON.stringify(k) ?>;
+  const hasServer = typeof google !== "undefined" && google.script && google.script.run;
+  const status = t => { const s = $("status"); s.textContent = t || ""; s.classList.toggle("on", !!t); };
+  const call = (fn, ...args) => new Promise((ok, ko) => {
+    if (!hasServer) return ok(null);
+    google.script.run.withSuccessHandler(ok).withFailureHandler(ko)[fn](...args, KEY);
+  });
+  const apply = data => {
+    if (!data) { render(); return; }
+    S.guests.clear(); S.groups.clear(); S.tables.clear(); S.rooms.clear(); S.items.clear();
+    const nn = v => v === "" || v === null || v === undefined || !isFinite(Number(v)) ? null : Number(v);
+    (data.guests || []).forEach(g => S.guests.set(String(g.id), { id: String(g.id), first: String(g.nome || ""), last: String(g.cognome || ""), age: String(g.eta || "A"), intol: String(g.intolleranze || ""), group: String(g.famiglia || ""), table: g.tavolo ? String(g.tavolo) : null, seatAt: Number(g.ordine) || 0, at: Number(g.creato) || 0 }));
+    (data.groups || []).forEach(f => S.groups.set(String(f.id), { id: String(f.id), label: String(f.etichetta || "Famiglia"), message: String(f.messaggio || ""), sig: String(f.firma || ""), at: Number(f.ricevuta) || 0, edited: Number(f.modificata) || 0 }));
+    (data.tables || []).forEach(t => S.tables.set(String(t.id), { id: String(t.id), name: String(t.nome || "Tavolo"), order: Number(t.ordine) || 0, seats: Math.max(2, Number(t.posti) || DEF_SEATS), shape: ["tondo", "rettangolare", "quadrato"].includes(t.forma) ? t.forma : "tondo", room: String(t.sala || ""), x: nn(t.x), y: nn(t.y), w: nn(t.larghezza), d: nn(t.profondita), rot: Number(t.rotazione) || 0 }));
+    (data.rooms || []).forEach(r => { let pts = null; try { const a = JSON.parse(r.pareti || "null"); if (Array.isArray(a) && a.length >= 3) pts = a.map(p => [Number(p[0]), Number(p[1])]); } catch (e) {}
+      S.rooms.set(String(r.id), { id: String(r.id), name: String(r.nome || "Sala"), w: Number(r.larghezza) || 2000, d: Number(r.profondita) || 1200, order: Number(r.ordine) || 0, pts }); });
+    (data.items || []).forEach(e => S.items.set(String(e.id), { id: String(e.id), room: String(e.sala || ""), type: String(e.tipo || "arredo"), label: String(e.etichetta || ""), x: Number(e.x) || 0, y: Number(e.y) || 0, w: Number(e.larghezza) || 100, d: Number(e.profondita) || 100, rot: Number(e.rotazione) || 0, shape: e.forma === "ellisse" ? "ellisse" : "rettangolo" }));
+    lastLoad = Date.now(); render();
+  };
+  const toRow = g => ({ id: g.id, famiglia: g.group || "", nome: g.first, cognome: g.last, eta: g.age, intolleranze: g.intol || "", tavolo: g.table || "", ordine: g.seatAt || "", creato: g.at || Date.now() });
+  const run = async (fn, ...args) => {
+    busy++; $("upd").textContent = "Salvataggio…";
+    try { const d = await call(fn, ...args); if (d) apply(d); else render(); status(""); }
+    catch (e) { status("Non sono riuscito a salvare: " + (e && e.message ? e.message : "riprova tra poco.")); await load(); }
+    finally { busy--; stamp(); }
+  };
+  const stamp = () => { if (!busy) $("upd").textContent = lastLoad ? "Aggiornato alle " + new Date(lastLoad).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" }) + "." : ""; };
+  const load = async () => {
+    if (!hasServer) { status("Anteprima: questa pagina funziona solo quando è aperta da Google Apps Script."); render(); return; }
+    try { apply(await call("getData")); status(""); } catch (e) { status("Non riesco a leggere il foglio: " + (e && e.message ? e.message : "riprova.")); }
+    stamp();
+  };
+
+  // ---------- helpers ----------
+  const guests = () => [...S.guests.values()];
+  const tables = () => [...S.tables.values()].sort((a, b) => a.order - b.order);
+  const inTable = tid => guests().filter(g => g.table === tid).sort((a, b) => a.seatAt - b.seatAt);
+  const cap = tid => S.tables.get(tid)?.seats || DEF_SEATS;
+  // Posti di un tavolo: array lungo quanto i posti, con l'invitato seduto o null.
+  // "ordine" dell'invitato = numero del posto (1…posti). I vecchi valori o i doppioni vanno nel primo posto libero.
+  const seatMap = tid => {
+    const n = cap(tid), arr = Array(n).fill(null), rest = [];
+    inTable(tid).forEach(g => { const s = Math.round(g.seatAt); if (s >= 1 && s <= n && !arr[s - 1]) arr[s - 1] = g; else rest.push(g); });
+    const extra = [];
+    rest.forEach(g => { const i = arr.indexOf(null); if (i >= 0) arr[i] = g; else extra.push(g); });
+    return { arr, extra };
+  };
+  const fixSeats = tid => { const { arr } = seatMap(tid); arr.forEach((g, i) => { if (g) g.seatAt = i + 1; }); };
+  const full = g => (g.first + " " + g.last).trim();
+  const famName = gid => S.groups.get(gid)?.label || "Senza famiglia";
+  const dupSigs = () => { const c = {}; S.groups.forEach(f => { if (f.sig) c[f.sig] = (c[f.sig] || 0) + 1; }); return c; };
+
+  // ---------- navigation ----------
+  const setView = v => {
+    view = ["tavoli", "mappa"].includes(v) ? v : "invitati";
+    $("vInvitati").hidden = view !== "invitati"; $("vTavoli").hidden = view !== "tavoli"; $("vMappa").hidden = view !== "mappa";
+    ["navInv", "navTav", "navMap"].forEach(id => $(id).removeAttribute("aria-current"));
+    $({ invitati: "navInv", tavoli: "navTav", mappa: "navMap" }[view]).setAttribute("aria-current", "page");
+    picked = null; render();
+  };
+  document.querySelectorAll(".nav").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
+
+  // ---------- render ----------
+  const render = () => {
+    const G = guests();
+    const n = k => G.filter(g => g.age === k).length;
+    $("navInvN").textContent = G.length; $("navTavN").textContent = S.tables.size;
+    $("tTot").textContent = G.length; $("tA").textContent = n("A"); $("t15").textContent = n("15"); $("t3").textContent = n("3");
+    const intol = G.filter(g => g.intol.trim()).length, free = G.filter(g => !g.table || !S.tables.has(g.table)).length;
+    $("sFam").textContent = S.groups.size + (S.groups.size === 1 ? " conferma ricevuta" : " conferme ricevute");
+    $("sIntol").textContent = intol + (intol === 1 ? " persona con intolleranze" : " persone con intolleranze");
+    $("sFree").textContent = free + " ancora senza tavolo";
+    $("navMapN").textContent = S.rooms.size;
+    if (view === "invitati") renderList(); else if (view === "tavoli") renderTables(); else renderMap();
+  };
+
+  const tableOptions = sel => `<option value="">— Nessun tavolo —</option>` + tables().map(t => `<option value="${esc(t.id)}" ${t.id === sel ? "selected" : ""}>${esc(t.name)} (${inTable(t.id).length}/${t.seats})</option>`).join("");
+
+  const renderList = () => {
+    const q = $("q").value.trim().toLowerCase();
+    const G = guests().filter(g => !q || full(g).toLowerCase().includes(q));
+    if (!S.guests.size) { $("famList").innerHTML = `<div class="empty"><strong>Ancora nessuno</strong>Le conferme inviate dal sito compariranno qui da sole.</div>`; return; }
+    if (!G.length) { $("famList").innerHTML = `<div class="empty">Nessun invitato corrisponde a “${esc(q)}”.</div>`; return; }
+    const dups = dupSigs();
+    const byFam = new Map();
+    G.forEach(g => { const k = g.group || "_"; if (!byFam.has(k)) byFam.set(k, []); byFam.get(k).push(g); });
+    const fams = [...byFam.entries()].sort((a, b) => (S.groups.get(b[0])?.at ?? 0) - (S.groups.get(a[0])?.at ?? 0));
+    $("famList").innerHTML = fams.map(([gid, list]) => {
+      const grp = S.groups.get(gid);
+      const c = k => list.filter(g => g.age === k).length;
+      const meta = [c("A") && `${c("A")} ${c("A") === 1 ? "adulto" : "adulti"}`, c("15") && `${c("15")} dai 3 ai 15`, c("3") && `${c("3")} sotto i 3`].filter(Boolean).join(" · ");
+      const dd = t => new Date(t).toLocaleDateString("it-IT", { day: "numeric", month: "short" });
+      const when = (grp?.at ? " · " + dd(grp.at) : "") + (grp?.edited ? " · modificata il " + dd(grp.edited) : "");
+      const dup = grp?.sig && dups[grp.sig] > 1 ? `<p class="msg" style="color:var(--bur);font-style:normal;font-weight:600">Possibile doppione: la stessa famiglia ha risposto più volte. Elimina la conferma in più.</p>` : "";
+      return `<article class="fam"><div class="fam-h"><h2>${esc(famName(gid))}</h2><span class="meta">${meta}${when}${grp ? ` · <button class="ico" style="width:auto;height:auto;font-size:14px;text-decoration:underline" type="button" data-delfam="${esc(gid)}">Elimina famiglia</button>` : ""}</span></div>
+        ${dup}${grp?.message ? `<p class="msg">“${esc(grp.message)}”</p>` : ""}
+        ${list.sort((a, b) => a.at - b.at).map(g => `<div class="row">
+          <span class="nm">${esc(full(g))}</span>
+          <span class="age ${ACLS[g.age] || "A"}">${esc(AGE[g.age] || "Adulto")}</span>
+          <span class="intol">${g.intol.trim() ? `<b>Intolleranze:</b> ${esc(g.intol)}` : "Nessuna intolleranza"}</span>
+          <select data-seat="${esc(g.id)}" aria-label="Tavolo di ${esc(full(g))}">${tableOptions(g.table)}</select>
+          <span class="acts"><button class="ico" type="button" data-edit="${esc(g.id)}" aria-label="Modifica ${esc(full(g))}">✎</button><button class="ico" type="button" data-del="${esc(g.id)}" aria-label="Elimina ${esc(full(g))}">✕</button></span>
+        </div>`).join("")}</article>`;
+    }).join("");
+  };
+
+  // Geometria del tavolo in unità astratte: posti numerati in senso orario partendo da in alto a sinistra.
+  const SEAT_D = 40, GAP = 30;
+  const geom = (shape, n) => {
+    const seats = [];
+    if (shape === "tondo") {
+      const r = Math.max(46, n * 7.2), R = r + GAP, size = 2 * (R + SEAT_D / 2 + 4), c = size / 2;
+      for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / n; seats.push([c + R * Math.cos(a), c + R * Math.sin(a)]); }
+      return { w: size, h: size, table: `<circle cx="${c}" cy="${c}" r="${r}" fill="var(--soft)" stroke="var(--gold)"/><circle cx="${c}" cy="${c}" r="${r - 6}" fill="none" stroke="var(--gold)" stroke-width=".6"/>`, cx: c, cy: c, seats };
+    }
+    const step = SEAT_D + 8, pad = SEAT_D / 2 + 4;
+    let top, right, bottom, left;
+    if (shape === "quadrato") {
+      const base = Math.floor(n / 4), ex = n % 4; [top, bottom, right, left] = [0, 1, 2, 3].map(i => base + (i < ex ? 1 : 0));
+    } else {
+      const ends = n >= 6 ? 1 : 0; left = right = ends; top = Math.ceil((n - 2 * ends) / 2); bottom = n - 2 * ends - top;
+    }
+    const along = k => Math.max(k, 1) * step;
+    let tw, th;
+    if (shape === "quadrato") { tw = th = Math.max(80, along(Math.max(top, bottom, right, left)) + 12); }
+    else { tw = Math.max(110, along(Math.max(top, bottom)) + 12); th = Math.max(62, along(Math.max(left, right)) + 12); }
+    const x0 = pad + GAP, y0 = pad + GAP, w = tw + 2 * (pad + GAP), h = th + 2 * (pad + GAP);
+    const spread = (k, len) => [...Array(k)].map((_, i) => (i + .5) * len / k);
+    spread(top, tw).forEach(d => seats.push([x0 + d, y0 - GAP]));
+    spread(right, th).forEach(d => seats.push([x0 + tw + GAP, y0 + d]));
+    spread(bottom, tw).reverse().forEach(d => seats.push([x0 + d, y0 + th + GAP]));
+    spread(left, th).reverse().forEach(d => seats.push([x0 - GAP, y0 + d]));
+    return { w, h, table: `<rect x="${x0}" y="${y0}" width="${tw}" height="${th}" rx="4" fill="var(--soft)" stroke="var(--gold)"/><rect x="${x0 + 6}" y="${y0 + 6}" width="${tw - 12}" height="${th - 12}" rx="2" fill="none" stroke="var(--gold)" stroke-width=".6"/>`, cx: x0 + tw / 2, cy: y0 + th / 2, seats };
+  };
+  const planHtml = (t, arr, preview) => {
+    const G = geom(t.shape, t.seats), used = arr.filter(Boolean).length;
+    const maxW = Math.min(100, G.w / 3.2), fs = Math.max(9, Math.min(16, 15 * 300 / Math.max(G.w, 260)));
+    return `<div class="plan" style="aspect-ratio:${G.w.toFixed(0)}/${G.h.toFixed(0)};max-width:${Math.max(220, Math.min(560, G.w * 1.05)).toFixed(0)}px;--fs:${fs.toFixed(1)}px">
+      <svg viewBox="0 0 ${G.w.toFixed(1)} ${G.h.toFixed(1)}" aria-hidden="true">${G.table}<text x="${G.cx}" y="${G.cy + 8}" text-anchor="middle" font-size="24" font-family="Cormorant Garamond,serif" fill="var(--bur)">${used}/${t.seats}</text></svg>
+      ${G.seats.map(([x, y], i) => { const g = arr[i]; const st = `left:${(x / G.w * 100).toFixed(2)}%;top:${(y / G.h * 100).toFixed(2)}%;width:${(SEAT_D / G.w * 100).toFixed(2)}%`;
+        if (preview) return `<span class="seat" style="${st}"></span>`;
+        if (!g) return `<button type="button" class="seat" style="${st}" data-t="${esc(t.id)}" data-s="${i + 1}" aria-label="${esc(t.name)}, posto ${i + 1} libero"></button>`;
+        const ini = ((g.first[0] || "") + (g.last[0] || "")).toUpperCase();
+        return `<button type="button" class="seat on ${ACLS[g.age] || "A"} ${picked === g.id ? "sel" : ""}" style="${st}" draggable="true" data-g="${esc(g.id)}" data-t="${esc(t.id)}" data-s="${i + 1}" title="${esc(full(g))} · posto ${i + 1}" aria-label="${esc(full(g))}, posto ${i + 1}">${esc(ini)}</button>`; }).join("")}
+    </div>`;
+  };
+
+  const renderTables = () => {
+    const T = tables(), G = guests();
+    const free = G.filter(g => !g.table || !S.tables.has(g.table));
+    const seated = G.length - free.length;
+    const totSeats = T.reduce((a, t) => a + t.seats, 0);
+    $("tbInfo").textContent = `${T.length} ${T.length === 1 ? "tavolo" : "tavoli"} · ${totSeats} posti in tutto · ${seated} di ${G.length} persone sedute · posti liberi ${Math.max(0, totSeats - seated)}` + (G.length > totSeats ? ` · mancano ${G.length - totSeats} posti` : "");
+    const byFam = new Map(); free.forEach(g => { const k = g.group || "_"; if (!byFam.has(k)) byFam.set(k, []); byFam.get(k).push(g); });
+    $("pool").innerHTML = `<h2>Da sistemare <span class="cnt">(${free.length})</span></h2><p class="hint">${picked ? "Ora tocca il posto scelto, oppure “Metti qui”. Trascina qui un invitato per toglierlo dal tavolo." : free.length ? "Trascina un nome su un posto, o toccalo per selezionarlo." : "Tutti hanno un posto. Trascina qui un invitato per toglierlo dal tavolo."}</p>` +
+      [...byFam.entries()].map(([gid, list]) => `<p class="fam-lbl">${esc(famName(gid))}</p>` + list.map(g => `<button type="button" class="chip ${picked === g.id ? "sel" : ""}" draggable="true" data-g="${esc(g.id)}"><span class="dot ${ACLS[g.age]}"></span>${esc(full(g))}${g.intol.trim() ? `<small title="Intolleranze: ${esc(g.intol)}">intoll.</small>` : ""}</button>`).join("")).join("");
+    $("tables").classList.toggle("picking", !!picked);
+    $("tables").innerHTML = T.length ? T.map(t => { const { arr, extra } = seatMap(t.id); const used = arr.filter(Boolean).length + extra.length; const isFull = used >= t.seats;
+      const dot = g => `<span style="width:9px;height:9px;border-radius:50%;flex:none;${g.age === "A" ? "background:#6b1426" : g.age === "15" ? "background:#b08d4a" : "border:1.5px solid #b08d4a"}"></span>`;
+      const li = (g, i) => `<li draggable="true" class="${picked === g.id ? "sel" : ""} ${i ? "" : "warn"}" data-g="${esc(g.id)}" data-t="${esc(t.id)}" ${i ? `data-s="${i}"` : ""}><span class="num">${i || "!"}</span>${dot(g)}<span class="n">${esc(full(g))}${i ? "" : " · senza posto"}</span><button class="ico" type="button" data-unseat="${esc(g.id)}" aria-label="Togli ${esc(full(g))} dal tavolo">↩</button></li>`;
+      return `<article class="tcard ${isFull ? "full" : ""}" data-t="${esc(t.id)}">
+        <div class="th"><input value="${esc(t.name)}" data-tname="${esc(t.id)}" aria-label="Nome del tavolo"><span class="cnt ${isFull ? "full" : ""}">${used}/${t.seats}</span><button class="ico" type="button" data-edittab="${esc(t.id)}" aria-label="Forma e posti di ${esc(t.name)}" title="Forma e posti">✎</button><button class="ico" type="button" data-deltab="${esc(t.id)}" aria-label="Elimina ${esc(t.name)}">✕</button></div>
+        ${planHtml(t, arr)}
+        <ul class="seats">${arr.map((g, i) => g ? li(g, i + 1) : "").join("")}${extra.map(g => li(g, 0)).join("")}</ul>
+        <button class="place" type="button" data-place="${esc(t.id)}" ${isFull ? "disabled" : ""}>${isFull ? "Tavolo completo" : "Metti qui"}</button>
+      </article>`; }).join("") : `<div class="empty"><strong>Nessun tavolo</strong>Aggiungi un tavolo o usa “Disponi automaticamente”.</div>`;
+  };
+
+  // ---------- actions ----------
+  const flash = t => { status(t); setTimeout(() => status(""), 3500); };
+  // Sposta un invitato su un tavolo (e su un posto preciso, se indicato). Posto occupato = scambio.
+  const move = async (gid, tid, s) => {
+    const g = S.guests.get(gid); if (!g) return;
+    const fromT = g.table && S.tables.has(g.table) ? g.table : null;
+    const touched = new Set([fromT, tid].filter(Boolean));
+    touched.forEach(fixSeats);
+    const fromS = fromT ? g.seatAt : null;
+    let displaced = null;
+    if (!tid) { g.table = null; g.seatAt = 0; }
+    else {
+      const { arr } = seatMap(tid);
+      if (!s) {
+        if (fromT === tid) return;
+        const i = arr.indexOf(null); if (i < 0) { flash(`${S.tables.get(tid).name} è già completo (${cap(tid)} posti).`); return; }
+        s = i + 1;
+      }
+      const o = arr[s - 1];
+      if (o && o.id === g.id) return;
+      if (o) {
+        displaced = o;
+        if (fromT) { o.table = fromT; o.seatAt = fromS; }
+        else { o.table = null; o.seatAt = 0; flash(`${full(o)} torna tra “Da sistemare”.`); }
+      }
+      g.table = tid; g.seatAt = s;
+    }
+    render();
+    const rows = guests().filter(x => touched.has(x.table) || x === g || x === displaced).map(toRow);
+    await run("saveGuests", rows);
+  };
+  const seat = (gid, tid) => move(gid, tid, null);
+  const nextTableName = () => "Tavolo " + (S.tables.size + 1);
+  const lastTable = () => tables().at(-1);
+  $("btnTable").addEventListener("click", () => openTable());
+  $("btnRefresh").addEventListener("click", load);
+
+  const pack = () => {
+    const free = guests().filter(g => !g.table || !S.tables.has(g.table));
+    const fams = new Map(); free.forEach(g => { const k = g.group || g.id; if (!fams.has(k)) fams.set(k, []); fams.get(k).push(g); });
+    const order = [...fams.values()].sort((a, b) => b.length - a.length);
+    const left = new Map(tables().map(t => [t.id, t.seats - inTable(t.id).length]));
+    const plan = []; let leftover = 0;
+    for (const fam of order) {
+      let rest = [...fam];
+      if (rest.length <= (lastTable()?.seats || DEF_SEATS) && ![...left.values()].some(l => l >= rest.length)) { leftover += rest.length; continue; }
+      while (rest.length) {
+        let best = null;
+        for (const [tid, l] of left) if (l >= rest.length && (best === null || l < left.get(best))) best = tid;
+        if (!best) for (const [tid, l] of left) if (l > 0 && (best === null || l > left.get(best))) best = tid;
+        if (!best) { leftover += rest.length; break; }
+        const n = Math.min(left.get(best), rest.length);
+        rest.slice(0, n).forEach(g => plan.push([g, best]));
+        left.set(best, left.get(best) - n); rest = rest.slice(n);
+      }
+    }
+    return { plan, leftover, free: free.length };
+  };
+  $("btnAuto").addEventListener("click", async () => {
+    let res = pack();
+    if (!res.free) { status("Tutti gli invitati hanno già un posto."); setTimeout(() => status(""), 3000); return; }
+    for (let i = 0; res.leftover && i < 40; i++) {
+      const lt = lastTable();
+      await run("saveTable", { nome: nextTableName(), ordine: (lt?.order ?? 0) + 1, posti: lt?.seats || DEF_SEATS, forma: lt?.shape || "tondo" });
+      res = pack();
+    }
+    tables().forEach(t => fixSeats(t.id));
+    const changes = res.plan.map(([g, tid]) => { const i = seatMap(tid).arr.indexOf(null); g.table = tid; g.seatAt = i + 1; return toRow(g); });
+    tables().forEach(t => inTable(t.id).forEach(g => { if (!changes.some(c => c.id === g.id)) changes.push(toRow(g)); }));
+    render();
+    if (changes.length) await run("saveGuests", changes);
+  });
+
+  const confirmBtn = (t, label, ms = 3000) => { if (t.dataset.confirm) return true; const old = t.textContent; t.dataset.confirm = "1"; t.textContent = label; t.style.width = "auto"; setTimeout(() => { delete t.dataset.confirm; t.textContent = old; t.style.width = ""; }, ms); return false; };
+
+  document.addEventListener("click", async e => {
+    const t = e.target.closest("button"); if (!t) return;
+    if (t.classList.contains("seat")) {
+      if (picked && picked !== t.dataset.g) { const g = picked; picked = null; await move(g, t.dataset.t, Number(t.dataset.s)); return; }
+      if (t.dataset.g) { picked = picked === t.dataset.g ? null : t.dataset.g; render(); }
+      return;
+    }
+    if (t.dataset.edittab) { openTable(t.dataset.edittab); return; }
+    if (t.dataset.addt) { const [x, y] = viewCenter(); await placeTable(t.dataset.addt, x, y); return; }
+    if (t.dataset.additem) { const [x, y] = viewCenter(); await addItem(t.dataset.additem, x, y); return; }
+    if (t.dataset.mact) { await mapAct(t.dataset.mact); return; }
+    if (t.hasAttribute("data-roomnew")) { openRoom(); return; }
+    if (t.dataset.shape) { tabShape = t.dataset.shape; if (!tabEditing && !tabTouchedSeats) $("tP").value = { tondo: 8, rettangolare: 10, quadrato: 8 }[tabShape]; tabPreview(); return; }
+    if (t.dataset.step) { $("tP").value = Math.max(2, Math.min(40, (Number($("tP").value) || DEF_SEATS) + Number(t.dataset.step))); tabTouchedSeats = true; tabPreview(); return; }
+    if (t.dataset.g && t.classList.contains("chip")) { picked = picked === t.dataset.g ? null : t.dataset.g; render(); return; }
+    if (t.dataset.place && picked) { const g = picked; picked = null; await seat(g, t.dataset.place); return; }
+    if (t.dataset.unseat) { await seat(t.dataset.unseat, null); return; }
+    if (t.dataset.deltab) { if (inTable(t.dataset.deltab).length && !confirmBtn(t, "Sicuro?")) return; await run("deleteTable", t.dataset.deltab); return; }
+    if (t.dataset.del) { if (!confirmBtn(t, "Sicuro?")) return; S.guests.delete(t.dataset.del); render(); await run("deleteGuest", t.dataset.del); return; }
+    if (t.dataset.delfam) { if (!confirmBtn(t, "Tocca di nuovo per eliminare tutta la famiglia", 3500)) return; await run("deleteGroup", t.dataset.delfam); return; }
+    if (t.dataset.edit) { openAdd(t.dataset.edit); return; }
+    if (t.hasAttribute("data-close")) t.closest(".ov").classList.remove("on");
+  });
+  document.addEventListener("change", async e => {
+    const el = e.target;
+    if (el.dataset.seat !== undefined) await seat(el.dataset.seat, el.value || null);
+    if (el.dataset.tname) { const tb = S.tables.get(el.dataset.tname); const v = el.value.trim() || tb.name; if (v !== tb.name) { tb.name = v; await run("saveTable", { id: tb.id, nome: v, ordine: tb.order, posti: tb.seats, forma: tb.shape }); } }
+  });
+  $("q").addEventListener("input", renderList);
+
+  document.addEventListener("dragstart", e => { const g = e.target.closest("[data-g]"); if (g) { e.dataTransfer.setData("text/plain", g.dataset.g); e.dataTransfer.effectAllowed = "move"; } });
+  const dropTarget = e => e.target.closest(".seat[data-t], .seats li[data-s], .tcard, .pool");
+  document.addEventListener("dragover", e => { const d = dropTarget(e); if (d) { e.preventDefault(); document.querySelectorAll(".over").forEach(x => x !== d && x.classList.remove("over")); d.classList.add("over"); } });
+  document.addEventListener("dragleave", e => { const d = dropTarget(e); if (d && !d.contains(e.relatedTarget)) d.classList.remove("over"); });
+  document.addEventListener("drop", async e => {
+    const d = dropTarget(e); if (!d) return; e.preventDefault(); document.querySelectorAll(".over").forEach(x => x.classList.remove("over"));
+    const gid = e.dataTransfer.getData("text/plain"); if (!S.guests.has(gid)) return;
+    if (d.classList.contains("pool")) return move(gid, null);
+    await move(gid, d.dataset.t, d.dataset.s ? Number(d.dataset.s) : null);
+  });
+  document.addEventListener("dragend", () => document.querySelectorAll(".over").forEach(x => x.classList.remove("over")));
+
+  // ---------- tavolo: nuovo / forma e posti ----------
+  let tabEditing = null, tabShape = "tondo", tabTouchedSeats = false;
+  const tabPreview = () => {
+    const n = Math.max(2, Math.min(40, Number($("tP").value) || DEF_SEATS));
+    document.querySelectorAll("[data-shape]").forEach(b => b.setAttribute("aria-pressed", b.dataset.shape === tabShape));
+    const used = tabEditing ? inTable(tabEditing).length : 0;
+    $("tNote").textContent = tabEditing && used > n ? `Attenzione: a questo tavolo siedono ${used} persone. Con ${n} posti, ${used - n} ${used - n === 1 ? "tornerà" : "torneranno"} tra “Da sistemare”.` : tabEditing && used ? `Siedono ${used} persone: restano al loro posto, se esiste ancora.` : "";
+    $("tPrev").innerHTML = planHtml({ id: "", name: "", seats: n, shape: tabShape }, Array(n).fill(null), true);
+  };
+  const openTable = tid => {
+    tabEditing = tid || null; tabTouchedSeats = false;
+    const t = tid ? S.tables.get(tid) : null, lt = lastTable();
+    $("tabT").textContent = t ? "Forma e posti" : "Nuovo tavolo";
+    $("tN").value = t ? t.name : nextTableName();
+    tabShape = t ? t.shape : lt?.shape || "tondo";
+    $("tP").value = t ? t.seats : lt?.seats || DEF_SEATS;
+    tabPreview(); $("ovTable").classList.add("on"); setTimeout(() => $("tN").focus(), 50);
+  };
+  $("tP").addEventListener("input", () => { tabTouchedSeats = true; tabPreview(); });
+  $("tabForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const n = Math.max(2, Math.min(40, Math.round(Number($("tP").value) || DEF_SEATS)));
+    const name = $("tN").value.trim() || nextTableName();
+    $("ovTable").classList.remove("on");
+    if (!tabEditing) { await run("saveTable", { nome: name, ordine: (lastTable()?.order ?? 0) + 1, posti: n, forma: tabShape }); return; }
+    const t = S.tables.get(tabEditing);
+    fixSeats(t.id);
+    const list = inTable(t.id).sort((a, b) => a.seatAt - b.seatAt);
+    const keep = list.filter(g => g.seatAt <= n), over = list.filter(g => g.seatAt > n);
+    const freeSeats = [...Array(n)].map((_, i) => i + 1).filter(s => !keep.some(g => g.seatAt === s));
+    over.forEach(g => { const s = freeSeats.shift(); if (s) g.seatAt = s; else { g.table = null; g.seatAt = 0; } });
+    t.name = name; t.seats = n; t.shape = tabShape; render();
+    await run("saveTableAndGuests", { id: t.id, nome: name, ordine: t.order, posti: n, forma: tabShape }, list.map(toRow));
+  });
+
+  // ---------- mappa della sala ----------
+  // Unità della mappa: centimetri. Origine in alto a sinistra della sala.
+  const MC = { wall: "#5b4a42", grid: "#d9cdb8", grid2: "#c4b394", table: "#f3e7d3", tableLine: "#b08d4a", chair: "#ffffff", chairOn: "#6b1426", chair15: "#e9d3a2", ink: "#3a2a26", bur: "#6b1426", sel: "#6b1426" };
+  const ITEMS = {
+    palco: { n: "Palco", w: 400, d: 200, f: "#dccaa8" },
+    pista: { n: "Pista da ballo", w: 500, d: 500, f: "#efe6d4" },
+    colonna: { n: "Colonna", w: 40, d: 40, f: "#bfb3a3", shape: "ellisse" },
+    buffet: { n: "Buffet", w: 300, d: 80, f: "#efe3cf" },
+    bar: { n: "Bar", w: 250, d: 70, f: "#e8d9c0" },
+    dj: { n: "Consolle DJ", w: 150, d: 70, f: "#d9d2c6" },
+    torta: { n: "Torta", w: 80, d: 80, f: "#f6e4ea", shape: "ellisse" },
+    porta: { n: "Porta", w: 90, d: 12, f: "#8a776b" },
+    finestra: { n: "Finestra", w: 120, d: 14, f: "#dfeaf0" },
+    muro: { n: "Muro", w: 300, d: 15, f: MC.wall },
+    pianta: { n: "Pianta", w: 60, d: 60, f: "#cfe0c3", shape: "ellisse" },
+    testo: { n: "Scritta", w: 200, d: 40, f: "none" },
+    arredo: { n: "Arredo", w: 120, d: 60, f: "#e6ddd0" },
+  };
+  const ROT_SNAP = 15;
+  let room = null, sel = null, zoom = null, mDrag = null, PZ = 1, wallMode = false, selV = null, MM = 70;
+  const minPx = px => px / PZ; // dimensione minima leggibile, in cm, per il fattore di zoom attuale
+  const rooms = () => [...S.rooms.values()].sort((a, b) => a.order - b.order);
+  const curRoom = () => (room && S.rooms.get(room)) || rooms()[0] || null;
+  const snapOn = () => $("snap").checked;
+  const sn = (v, st = 10) => snapOn() ? Math.round(v / st) * st : Math.round(v);
+  const fmtM = cm => (cm / 100).toLocaleString("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " m";
+  // Forma della sala: poligono di angoli in cm. Senza forma salvata è un rettangolo.
+  const geo = r => {
+    const pts = r.pts && r.pts.length >= 3 ? r.pts : [[0, 0], [r.w, 0], [r.w, r.d], [0, r.d]];
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const x0 = Math.min(...xs), y0 = Math.min(...ys), x1 = Math.max(...xs), y1 = Math.max(...ys);
+    return { pts, x0, y0, x1, y1, w: x1 - x0, h: y1 - y0 };
+  };
+  const inPoly = (x, y, pts) => { let c = false; for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) { const [xi, yi] = pts[i], [xj, yj] = pts[j]; if ((yi > y) !== (yj > y) && x < (xj - xi) * (y - yi) / (yj - yi) + xi) c = !c; } return c; };
+  const shapePts = (k, W, D) => {
+    const q = v => Math.round(v / 10) * 10;
+    if (k === "L") return [[0, 0], [W, 0], [W, q(D * .5)], [q(W * .55), q(D * .5)], [q(W * .55), D], [0, D]];
+    if (k === "U") return [[0, 0], [W, 0], [W, D], [q(W * .65), D], [q(W * .65), q(D * .6)], [q(W * .35), q(D * .6)], [q(W * .35), D], [0, D]];
+    if (k === "T") return [[0, 0], [W, 0], [W, q(D * .4)], [q(W * .7), q(D * .4)], [q(W * .7), D], [q(W * .3), D], [q(W * .3), q(D * .4)], [0, q(D * .4)]];
+    return null;
+  };
+  const wallLen = (a, b) => Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]));
+  // Misure predefinite di un tavolo, in cm, partendo da forma e posti (circa 60 cm a persona).
+  const sideCounts = (shape, n) => {
+    if (shape === "quadrato") { const b = Math.floor(n / 4), ex = n % 4; const [top, bottom, right, left] = [0, 1, 2, 3].map(i => b + (i < ex ? 1 : 0)); return { top, right, bottom, left }; }
+    const ends = n >= 6 ? 1 : 0, top = Math.ceil((n - 2 * ends) / 2); return { top, right: ends, bottom: n - 2 * ends - top, left: ends };
+  };
+  const tSize = t => {
+    if (t.w && t.d) return [t.w, t.d];
+    if (t.shape === "tondo") { const d = Math.max(100, Math.round(t.seats * 60 / Math.PI / 10) * 10); return [d, d]; }
+    const c = sideCounts(t.shape, t.seats);
+    if (t.shape === "quadrato") { const s = Math.max(90, Math.max(c.top, c.right, c.bottom, c.left) * 60 + 20); return [s, s]; }
+    return [Math.max(120, Math.max(c.top, c.bottom) * 60 + 20), c.left ? 90 : 80];
+  };
+  const chairs = (t, w, d) => {
+    const off = 34, pts = [];
+    if (t.shape === "tondo") { const R = w / 2 + off; for (let i = 0; i < t.seats; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / t.seats; pts.push([R * Math.cos(a), R * Math.sin(a)]); } return pts; }
+    const c = sideCounts(t.shape, t.seats), sp = (k, len) => [...Array(k)].map((_, i) => -len / 2 + (i + .5) * len / k);
+    sp(c.top, w).forEach(x => pts.push([x, -d / 2 - off]));
+    sp(c.right, d).forEach(y => pts.push([w / 2 + off, y]));
+    sp(c.bottom, w).reverse().forEach(x => pts.push([x, d / 2 + off]));
+    sp(c.left, d).reverse().forEach(y => pts.push([-w / 2 - off, y]));
+    return pts;
+  };
+  const tableSvg = (t, forPrint) => {
+    const [w, d] = tSize(t), { arr } = seatMap(t.id), used = arr.filter(Boolean).length;
+    const body = t.shape === "tondo" ? `<ellipse rx="${w / 2}" ry="${d / 2}" fill="${MC.table}" stroke="${MC.tableLine}" stroke-width="2"/>` : `<rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" rx="4" fill="${MC.table}" stroke="${MC.tableLine}" stroke-width="2"/>`;
+    const ch = chairs(t, w, d).map(([x, y], i) => { const g = arr[i]; const f = !g ? MC.chair : g.age === "A" ? MC.chairOn : g.age === "15" ? MC.chair15 : MC.chair;
+      return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="20" fill="${f}" stroke="${MC.tableLine}" stroke-width="1.5"${g ? `><title>${esc(full(g))}</title></circle>` : "/>"}`; }).join("");
+    const fs = Math.max(minPx(13), Math.min(Math.max(30, minPx(13)), Math.min(w, d) * .22));
+    return `${ch}${body}<g transform="rotate(${-(t.rot || 0)})"><text y="${-2}" text-anchor="middle" font-size="${fs}" font-weight="600" font-family="Cormorant Garamond,Georgia,serif" fill="${MC.bur}">${esc(t.name)}</text><text y="${fs * .95}" text-anchor="middle" font-size="${fs * .75}" font-family="Cormorant Garamond,Georgia,serif" fill="${MC.ink}">${used}/${t.seats}</text></g>`;
+  };
+  const itemSvg = e => {
+    const T = ITEMS[e.type] || ITEMS.arredo, w = e.w, d = e.d, label = e.label || T.n;
+    const ell = e.shape === "ellisse";
+    const shape = (fill, extra = "") => ell ? `<ellipse rx="${w / 2}" ry="${d / 2}" fill="${fill}" ${extra}/>` : `<rect x="${-w / 2}" y="${-d / 2}" width="${w}" height="${d}" fill="${fill}" ${extra}/>`;
+    let g = "";
+    if (e.type === "testo") g = "";
+    else if (e.type === "porta") g = shape(T.f) + `<path d="M${-w / 2} ${-d / 2} A ${w} ${w} 0 0 1 ${w / 2} ${-d / 2 - w}" fill="none" stroke="${MC.wall}" stroke-width="1.5" stroke-dasharray="6 5"/><line x1="${-w / 2}" y1="${-d / 2}" x2="${-w / 2}" y2="${-d / 2 - w}" stroke="${MC.wall}" stroke-width="3"/>`;
+    else if (e.type === "finestra") g = shape(T.f, `stroke="${MC.wall}" stroke-width="2"`) + `<line x1="${-w / 2}" y1="0" x2="${w / 2}" y2="0" stroke="${MC.wall}" stroke-width="1"/>`;
+    else if (e.type === "pista") g = `<defs><pattern id="chk${esc(e.id)}" width="50" height="50" patternUnits="userSpaceOnUse"><rect width="50" height="50" fill="#f7f1e6"/><rect width="25" height="25" fill="#e8dcc6"/><rect x="25" y="25" width="25" height="25" fill="#e8dcc6"/></pattern></defs>` + shape(`url(#chk${esc(e.id)})`, `stroke="${MC.tableLine}" stroke-width="2"`);
+    else g = shape(T.f, `stroke="${e.type === "muro" ? MC.wall : MC.tableLine}" stroke-width="2"`);
+    const showLabel = !["muro", "colonna", "porta", "finestra"].includes(e.type) || e.label;
+    const fs = e.type === "testo" ? Math.max(minPx(12), d * .7) : Math.max(minPx(11), Math.min(34, d * .3, w / Math.max(4, label.length) * 1.7));
+    return g + (showLabel ? `<g transform="rotate(${-(e.rot || 0)})"><text y="${fs * .35}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-family="Cormorant Garamond,Georgia,serif" font-weight="${e.type === "testo" ? 600 : 500}" fill="${e.type === "muro" ? "#fff" : MC.ink}">${esc(label)}</text></g>` : "");
+  };
+  const objs = r => [
+    ...tables().filter(t => t.room === r.id && t.x !== null).map(t => ({ kind: "t", id: t.id, x: t.x, y: t.y, rot: t.rot || 0, w: tSize(t)[0], d: tSize(t)[1], round: t.shape === "tondo" && tSize(t)[0] === tSize(t)[1], ref: t })),
+    ...[...S.items.values()].filter(e => e.room === r.id).map(e => ({ kind: "e", id: e.id, x: e.x, y: e.y, rot: e.rot || 0, w: e.w, d: e.d, round: false, ref: e })),
+  ];
+  const roomSvg = (r, forPrint) => {
+    const G = geo(r), W = G.w, D = G.h, X0 = G.x0, Y0 = G.y0;
+    PZ = forPrint ? Math.min(1, 1000 / (W + 140)) : (zoom || 1);
+    const M = MM = Math.round(Math.max(70, 40 + 2.4 * Math.max(20, minPx(12))));
+    const list = objs(r);
+    const body = list.map(o => `<g class="obj" data-k="${o.kind}" data-id="${esc(o.id)}" transform="translate(${o.x} ${o.y}) rotate(${o.rot})">${o.kind === "t" ? tableSvg(o.ref, forPrint) : itemSvg(o.ref)}</g>`).join("");
+    let hs = "";
+    const o = !forPrint && !wallMode && sel && list.find(x => x.kind === sel.kind && x.id === sel.id);
+    if (o) {
+      const k = 1 / (zoom || 1), hr = 9 * k, pad = o.kind === "t" ? 58 : 6;
+      const bw = o.w / 2 + pad, bd = o.d / 2 + pad;
+      hs = `<g transform="translate(${o.x} ${o.y}) rotate(${o.rot})">
+        <rect x="${-bw}" y="${-bd}" width="${2 * bw}" height="${2 * bd}" fill="none" stroke="${MC.sel}" stroke-width="${1.5 * k}" stroke-dasharray="${6 * k} ${4 * k}" pointer-events="none"/>
+        <line x1="0" y1="${-bd}" x2="0" y2="${-bd - 34 * k}" stroke="${MC.sel}" stroke-width="${1.5 * k}" pointer-events="none"/>
+        <circle class="hrot" data-h="rot" cx="0" cy="${-bd - 34 * k}" r="${hr}" fill="#fff" stroke="${MC.sel}" stroke-width="${2 * k}"/>
+        <rect class="hnd" data-h="size" x="${o.w / 2 - hr}" y="${o.d / 2 - hr}" width="${2 * hr}" height="${2 * hr}" fill="#fff" stroke="${MC.sel}" stroke-width="${2 * k}"/>
+      </g>`;
+    }
+    const lbl = Math.max(20, minPx(12)), P = G.pts, n = P.length;
+    const poly = "M" + P.map(p => p[0] + " " + p[1]).join("L") + "Z";
+    // misure dei muri, scritte all'esterno di ogni lato
+    const walls = P.map((a, i) => {
+      const b = P[(i + 1) % n], L = wallLen(a, b); if (!L) return "";
+      const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, ux = (b[0] - a[0]) / L, uy = (b[1] - a[1]) / L;
+      let nx = uy, ny = -ux; if (inPoly(mx + nx * 8, my + ny * 8, P)) { nx = -nx; ny = -ny; }
+      let ang = Math.atan2(uy, ux) * 180 / Math.PI; if (ang > 90 || ang <= -90) ang += 180;
+      const off = 16 + lbl * .9, on = wallMode && !forPrint;
+      return `<text transform="translate(${(mx + nx * off).toFixed(1)} ${(my + ny * off).toFixed(1)}) rotate(${ang.toFixed(1)})" text-anchor="middle" dominant-baseline="middle" font-size="${lbl}" fill="${on ? MC.bur : MC.ink}" font-weight="${on ? 600 : 400}">${on ? (i + 1) + " · " : ""}${fmtM(L)}</text>`;
+    }).join("");
+    let wh = "";
+    if (wallMode && !forPrint) {
+      const k = 1 / (zoom || 1);
+      wh = P.map((a, i) => { const b = P[(i + 1) % n]; return `<circle data-mid="${i}" cx="${(a[0] + b[0]) / 2}" cy="${(a[1] + b[1]) / 2}" r="${7 * k}" fill="#fff" stroke="${MC.tableLine}" stroke-width="${1.5 * k}" style="cursor:copy"><title>Aggiungi un angolo</title></circle>`; }).join("")
+        + P.map((a, i) => `<circle data-v="${i}" cx="${a[0]}" cy="${a[1]}" r="${(selV === i ? 12 : 10) * k}" fill="${selV === i ? MC.bur : "#fff"}" stroke="${MC.bur}" stroke-width="${2.5 * k}" style="cursor:move"/>`).join("");
+    }
+    return `<svg viewBox="${X0 - M} ${Y0 - M} ${W + 2 * M} ${D + 2 * M}" ${forPrint ? `width="100%"` : `width="${((W + 2 * M) * zoom).toFixed(0)}" height="${((D + 2 * M) * zoom).toFixed(0)}"`} font-family="Cormorant Garamond,Georgia,serif">
+      <defs><pattern id="g10" width="50" height="50" patternUnits="userSpaceOnUse"><path d="M50 0H0V50" fill="none" stroke="${MC.grid}" stroke-width="1"/></pattern>
+      <pattern id="g100" width="100" height="100" patternUnits="userSpaceOnUse"><rect width="100" height="100" fill="url(#g10)"/><path d="M100 0H0V100" fill="none" stroke="${MC.grid2}" stroke-width="1.5"/></pattern></defs>
+      <path d="${poly}" fill="#fbf8f1"/>
+      <path d="${poly}" fill="url(#g100)"/>
+      <path d="${poly}" fill="none" stroke="${MC.wall}" stroke-width="12" stroke-linejoin="miter"/>
+      ${walls}
+      <g transform="translate(${X0 + W - 120} ${Y0 + D + M / 2})"><line x1="0" y1="0" x2="100" y2="0" stroke="${MC.ink}" stroke-width="3"/><line x1="0" y1="-8" x2="0" y2="8" stroke="${MC.ink}" stroke-width="2"/><line x1="100" y1="-8" x2="100" y2="8" stroke="${MC.ink}" stroke-width="2"/><text x="50" y="-12" text-anchor="middle" font-size="${Math.max(18, minPx(12))}" fill="${MC.ink}">1 m</text></g>
+      <text x="${X0}" y="${Y0 + D + M / 2 + 6}" font-size="${lbl}" font-weight="600" fill="${MC.bur}">${esc(r.name)}</text>
+      ${body}${hs}${wh}
+    </svg>`;
+  };
+  // Ridisegna la mappa sostituendo il contenuto del riquadro (niente outerHTML: nella pagina di Google altera l'SVG).
+  const drawSvg = r => { $("mWrap").innerHTML = roomSvg(r).replace("<svg ", '<svg id="mSvg" '); };
+  const fitZoom = r => { const wr = $("mWrap"); const avail = Math.max(280, wr.clientWidth - 8); return Math.max(.05, Math.min(2, avail / (geo(r).w + 240))); };
+  const renderMap = () => {
+    const R = rooms();
+    $("navMapN").textContent = R.length;
+    $("roomSel").innerHTML = R.map(r => `<option value="${esc(r.id)}">${esc(r.name)}</option>`).join("");
+    $("roomSel").hidden = $("btnRoomEdit").hidden = $("btnPrint").hidden = !R.length;
+    if (!R.length) {
+      $("mLayout").hidden = true;
+      $("mEmpty").innerHTML = `<div class="empty"><strong>Nessuna sala</strong>Crea la prima sala indicando le misure in centimetri.<br><button class="btn pri" type="button" data-roomnew style="margin-top:14px">Crea la sala</button></div>`;
+      return;
+    }
+    $("mEmpty").innerHTML = ""; $("mLayout").hidden = false;
+    const r = curRoom(); room = r.id; $("roomSel").value = r.id;
+    if (!zoom) zoom = fitZoom(r);
+    $("zLbl").textContent = Math.round(zoom * 100 / fitZoom(r)) + "%";
+    $("mInfo").textContent = `${r.name}: ${fmtM(geo(r).w)} × ${fmtM(geo(r).h)}`;
+    $("mWrap").classList.toggle("walls", wallMode); $("wallBtn").setAttribute("aria-pressed", wallMode); $("wallBtn").textContent = wallMode ? "Fine muri" : "Modifica muri";
+    const un = tables().filter(t => !t.room || !S.rooms.has(t.room) || t.x === null);
+    $("mTables").innerHTML = un.length ? un.map(t => `<button type="button" class="mt" draggable="true" data-addt="${esc(t.id)}"><svg viewBox="0 0 22 22">${t.shape === "tondo" ? `<circle cx="11" cy="11" r="8" fill="${MC.table}" stroke="${MC.tableLine}"/>` : t.shape === "quadrato" ? `<rect x="3" y="3" width="16" height="16" fill="${MC.table}" stroke="${MC.tableLine}"/>` : `<rect x="1" y="6" width="20" height="10" fill="${MC.table}" stroke="${MC.tableLine}"/>`}</svg>${esc(t.name)}<small>${t.seats} posti</small></button>`).join("") : `<p style="font-size:14px;color:var(--mute);margin:0">Tutti i tavoli sono sulla mappa. Crea nuovi tavoli nella pagina Tavoli.</p>`;
+    $("mPal").innerHTML = Object.entries(ITEMS).map(([k, v]) => `<button type="button" draggable="true" data-additem="${k}"><svg viewBox="0 0 22 22">${v.shape === "ellisse" ? `<circle cx="11" cy="11" r="8" fill="${v.f}" stroke="${MC.tableLine}"/>` : k === "testo" ? `<text x="11" y="16" text-anchor="middle" font-size="15" font-weight="600" fill="${MC.bur}">A</text>` : `<rect x="2" y="${k === "muro" || k === "porta" || k === "finestra" ? 8 : 4}" width="18" height="${k === "muro" || k === "porta" || k === "finestra" ? 6 : 14}" fill="${v.f}" stroke="${MC.tableLine}"/>`}</svg>${v.n}</button>`).join("");
+    drawSvg(r);
+    renderProps();
+  };
+  const selObj = () => { const r = curRoom(); return r && sel ? objs(r).find(o => o.kind === sel.kind && o.id === sel.id) : null; };
+  const renderProps = () => {
+    const o = selObj(), r = curRoom(), P = $("mProps");
+    if (wallMode) {
+      const G = geo(r), pts = G.pts, n = pts.length;
+      P.innerHTML = `<h3>Muri di ${esc(r.name)}</h3><p>Trascina gli angoli per dare forma alla sala. Tocca un pallino bianco a metà muro per aggiungere un angolo (rientranze e sporgenze). Scrivi la lunghezza di un muro per allungarlo o accorciarlo.</p>
+        <div class="wl">${pts.map((a, i) => `<span>${i + 1}</span><input id="wl${i}" data-wall="${i}" type="number" step="10" min="10" value="${wallLen(a, pts[(i + 1) % n])}" aria-label="Lunghezza muro ${i + 1} in cm" inputmode="numeric"><span>cm</span>`).join("")}</div>
+        ${selV !== null && pts[selV] ? `<h3 style="margin-top:14px">Angolo ${selV + 1}</h3><div class="two"><div><label for="vX">X (cm)</label><input id="vX" type="number" step="10" value="${Math.round(pts[selV][0])}"></div><div><label for="vY">Y (cm)</label><input id="vY" type="number" step="10" value="${Math.round(pts[selV][1])}"></div></div>` : ""}
+        <div class="acts">${selV !== null && n > 3 ? `<button class="btn" type="button" data-mact="delv">Elimina angolo</button>` : ""}<button class="btn pri" type="button" data-mact="wallsdone">Fine</button></div>`;
+      return;
+    }
+    if (!o) {
+      const placed = objs(r).filter(x => x.kind === "t").length;
+      P.innerHTML = `<h3>${esc(r.name)}</h3><p>${fmtM(geo(r).w)} × ${fmtM(geo(r).h)} · ${placed} ${placed === 1 ? "tavolo" : "tavoli"} sulla mappa.</p><p>Tocca un tavolo o un elemento per modificarne misure, rotazione e posizione. Con un elemento selezionato: frecce per spostarlo, Canc per eliminarlo.</p>`;
+      return;
+    }
+    const num = (id, lab, v, step = 1) => `<div><label for="${id}">${lab}</label><input id="${id}" type="number" step="${step}" value="${Math.round(v)}" inputmode="numeric"></div>`;
+    if (o.kind === "t") {
+      const t = o.ref, { arr } = seatMap(t.id);
+      P.innerHTML = `<h3>${esc(t.name)}</h3><p>${t.shape[0].toUpperCase() + t.shape.slice(1)} · ${t.seats} posti · ${arr.filter(Boolean).length} seduti</p>
+        ${t.shape === "tondo" && o.w === o.d ? `<div class="two">${num("pW", "Diametro (cm)", o.w, 10)}${num("pR", "Rotazione (°)", o.rot, 15)}</div>` : `<div class="two">${num("pW", "Lunghezza (cm)", o.w, 10)}${num("pD", "Larghezza (cm)", o.d, 10)}</div>${num("pR", "Rotazione (°)", o.rot, 15)}`}
+        <div class="two">${num("pX", "Posizione X (cm)", o.x, 10)}${num("pY", "Posizione Y (cm)", o.y, 10)}</div>
+        ${arr.some(Boolean) ? `<ol>${arr.map((g, i) => g ? `<li value="${i + 1}">${esc(full(g))}</li>` : "").join("")}</ol>` : ""}
+        <div class="acts"><button class="btn" type="button" data-mact="rot90">Ruota 90°</button><button class="btn" type="button" data-mact="resetsize">Misure standard</button><button class="btn" type="button" data-mact="unplace">Togli dalla mappa</button></div>`;
+    } else {
+      const e = o.ref;
+      P.innerHTML = `<h3>${esc(ITEMS[e.type]?.n || "Elemento")}</h3>
+        <label for="pL">Etichetta</label><input id="pL" value="${esc(e.label)}" placeholder="${esc(ITEMS[e.type]?.n || "")}" maxlength="60">
+        <div class="two">${num("pW", "Larghezza (cm)", o.w, 10)}${num("pD", "Profondità (cm)", o.d, 5)}</div>
+        <div class="two">${num("pX", "Posizione X (cm)", o.x, 10)}${num("pY", "Posizione Y (cm)", o.y, 10)}</div>
+        <div class="two">${num("pR", "Rotazione (°)", o.rot, 15)}<div><label for="pS">Forma</label><select id="pS"><option value="rettangolo">Rettangolo</option><option value="ellisse" ${e.shape === "ellisse" ? "selected" : ""}>Tondo / ovale</option></select></div></div>
+        <div class="acts"><button class="btn" type="button" data-mact="rot90">Ruota 90°</button><button class="btn" type="button" data-mact="dup">Duplica</button><button class="btn" type="button" data-mact="del">Elimina</button></div>`;
+    }
+  };
+  // ----- salvataggi -----
+  const saveObj = async o => {
+    if (o.kind === "t") { const t = o.ref; await run("saveTable", { id: t.id, sala: t.room || "", x: t.x ?? "", y: t.y ?? "", larghezza: t.w || "", profondita: t.d || "", rotazione: t.rot || 0 }); }
+    else { const e = o.ref; await run("saveItem", { id: e.id, sala: e.room, tipo: e.type, etichetta: e.label, x: e.x, y: e.y, larghezza: e.w, profondita: e.d, rotazione: e.rot, forma: e.shape }); }
+  };
+  const setPos = (o, x, y) => { const r = curRoom(); if (r) { const p = o.kind === "t" ? 54 : 0, hx = Math.min(r.w / 2, Math.abs(o.w * Math.cos(o.rot * Math.PI / 180)) / 2 + Math.abs(o.d * Math.sin(o.rot * Math.PI / 180)) / 2 + p), hy = Math.min(r.d / 2, Math.abs(o.w * Math.sin(o.rot * Math.PI / 180)) / 2 + Math.abs(o.d * Math.cos(o.rot * Math.PI / 180)) / 2 + p); const g = geo(r); x = Math.max(g.x0 + Math.min(hx, g.w / 2), Math.min(g.x1 - Math.min(hx, g.w / 2), x)); y = Math.max(g.y0 + Math.min(hy, g.h / 2), Math.min(g.y1 - Math.min(hy, g.h / 2), y)); } o.ref.x = o.x = Math.round(x); o.ref.y = o.y = Math.round(y); };
+  const setRot = (o, a) => { a = ((Math.round(a) % 360) + 360) % 360; if (a > 180) a -= 360; o.ref.rot = o.rot = a; };
+  const setSize = (o, w, d) => { w = Math.max(20, Math.round(w)); d = Math.max(o.kind === "e" ? 5 : 20, Math.round(d)); if (o.round) d = w; o.ref.w = o.w = w; o.ref.d = o.d = d; };
+  // Se il punto è già occupato, cerca un posto libero lì vicino (a spirale).
+  const freeSpot = (x, y, w, d, skip) => {
+    const r = curRoom(), others = objs(r).filter(o => !(skip && o.kind === skip.kind && o.id === skip.id));
+    const hit = (px, py) => others.some(o => Math.abs(o.x - px) < (o.w + w) / 2 + (o.kind === "t" ? 60 : 10) && Math.abs(o.y - py) < (o.d + d) / 2 + (o.kind === "t" ? 60 : 10));
+    if (!hit(x, y)) return [x, y];
+    for (let ring = 1; ring < 30; ring++) for (let i = 0; i < 8 * ring; i++) {
+      const a = i / (8 * ring) * 2 * Math.PI, px = x + Math.cos(a) * ring * 80, py = y + Math.sin(a) * ring * 80;
+      const g = geo(r); if (px > g.x0 + w / 2 && py > g.y0 + d / 2 && px < g.x1 - w / 2 && py < g.y1 - d / 2 && inPoly(px, py, g.pts) && !hit(px, py)) return [px, py];
+    }
+    return [x, y];
+  };
+  const placeTable = async (tid, x, y) => { const t = S.tables.get(tid); const r = curRoom(); if (!t || !r) return; const [w, d] = tSize(t); [x, y] = freeSpot(x, y, w, d, { kind: "t", id: tid }); t.room = r.id; t.x = sn(x); t.y = sn(y); sel = { kind: "t", id: tid }; render(); await saveObj({ kind: "t", ref: t }); };
+  const addItem = async (type, x, y) => {
+    const T = ITEMS[type] || ITEMS.arredo, r = curRoom(); if (!r) return;
+    [x, y] = freeSpot(x, y, T.w, T.d);
+    const before = new Set(S.items.keys());
+    await run("saveItem", { sala: r.id, tipo: type, etichetta: "", x: sn(x), y: sn(y), larghezza: T.w, profondita: T.d, rotazione: 0, forma: T.shape || "rettangolo" });
+    const nid = [...S.items.keys()].find(k => !before.has(k)); if (nid) { sel = { kind: "e", id: nid }; render(); }
+  };
+  const viewCenter = () => { const r = curRoom(), g = geo(r), wr = $("mWrap"); const M = MM; return [Math.min(g.x1 - 50, Math.max(g.x0 + 50, (wr.scrollLeft + wr.clientWidth / 2) / zoom - M + g.x0)), Math.min(g.y1 - 50, Math.max(g.y0 + 50, (wr.scrollTop + wr.clientHeight / 2) / zoom - M + g.y0))]; };
+  const svgPt = e => { const s = $("mSvg"); const p = s.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; return p.matrixTransform(s.getScreenCTM().inverse()); };
+  // ----- trascinamento sulla mappa (mouse e dita) -----
+  const roomData = r => { const g = geo(r); return { id: r.id, nome: r.name, larghezza: Math.max(100, Math.round(g.w)), profondita: Math.max(100, Math.round(g.h)), ordine: r.order, pareti: r.pts ? JSON.stringify(r.pts.map(p => [Math.round(p[0]), Math.round(p[1])])) : "" }; };
+  const saveRoomShape = async r => { const g = geo(r); r.w = Math.round(g.w); r.d = Math.round(g.h); await run("saveRoom", roomData(r)); };
+  $("mWrap").addEventListener("pointerdown", e => {
+    if (wallMode) {
+      const r = curRoom(); if (!r) return;
+      const v = e.target.closest("[data-v]"), m = e.target.closest("[data-mid]");
+      if (!v && !m) { if (selV !== null) { selV = null; renderMap(); } return; }
+      if (!r.pts) r.pts = geo(r).pts.map(p => [...p]);
+      let i;
+      if (m) { const k = Number(m.dataset.mid), a = r.pts[k], b = r.pts[(k + 1) % r.pts.length]; i = k + 1; r.pts.splice(i, 0, [sn((a[0] + b[0]) / 2), sn((a[1] + b[1]) / 2)]); }
+      else i = Number(v.dataset.v);
+      selV = i; renderMap();
+      mDrag = { mode: "vertex", i, moved: !!m, id: e.pointerId };
+      e.preventDefault(); return;
+    }
+    const h = e.target.closest("[data-h]"), g = e.target.closest(".obj");
+    if (!h && !g) { if (sel) { sel = null; renderMap(); } return; }
+    if (g) { const k = g.dataset.k, id = g.dataset.id; if (!sel || sel.kind !== k || sel.id !== id) { sel = { kind: k, id }; renderMap(); } }
+    const o = selObj(); if (!o) return;
+    const p = svgPt(e);
+    mDrag = { mode: h ? h.dataset.h : "move", o, sx: p.x, sy: p.y, ox: o.x, oy: o.y, moved: false, id: e.pointerId };
+    $("mSvg").setPointerCapture?.(e.pointerId);
+    e.preventDefault();
+  });
+  window.addEventListener("pointermove", e => {
+    if (!mDrag || e.pointerId !== mDrag.id) return;
+    const p = svgPt(e), o = mDrag.o, r = curRoom();
+    if (mDrag.mode === "vertex") {
+      const pts = r.pts, n = pts.length, i = mDrag.i; let x = sn(p.x), y = sn(p.y);
+      if (snapOn()) for (const j of [(i + n - 1) % n, (i + 1) % n]) { if (Math.abs(pts[j][0] - x) < 15 / zoom) x = pts[j][0]; if (Math.abs(pts[j][1] - y) < 15 / zoom) y = pts[j][1]; }
+      pts[i] = [x, y]; mDrag.moved = true; drawSvg(r); return;
+    }
+    if (mDrag.mode === "move") setPos(o, sn(mDrag.ox + p.x - mDrag.sx), sn(mDrag.oy + p.y - mDrag.sy));
+    else if (mDrag.mode === "rot") { let a = Math.atan2(p.y - o.y, p.x - o.x) * 180 / Math.PI + 90; if (snapOn()) a = Math.round(a / ROT_SNAP) * ROT_SNAP; setRot(o, a); }
+    else { const a = -o.rot * Math.PI / 180, dx = p.x - o.x, dy = p.y - o.y; const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a); setSize(o, sn(2 * Math.abs(lx)), sn(2 * Math.abs(ly), 5)); }
+    mDrag.moved = true;
+    drawSvg(r);
+  });
+  const endDrag = async e => {
+    if (!mDrag || (e && e.pointerId !== mDrag.id)) return;
+    const d = mDrag; mDrag = null;
+    if (d.mode === "vertex") { renderMap(); if (d.moved) await saveRoomShape(curRoom()); return; }
+    if (d.moved) { renderProps(); await saveObj(d.o); }
+  };
+  window.addEventListener("pointerup", endDrag); window.addEventListener("pointercancel", endDrag);
+  $("mWrap").addEventListener("wheel", e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.15 : 1 / 1.15); }, { passive: false });
+  const zoomBy = f => { const r = curRoom(); if (!r) return; const fz = fitZoom(r); zoom = Math.max(fz * .25, Math.min(fz * 8, zoom * f)); renderMap(); };
+  $("wallBtn").addEventListener("click", () => { wallMode = !wallMode; selV = null; sel = null; renderMap(); });
+  $("zIn").addEventListener("click", () => zoomBy(1.25)); $("zOut").addEventListener("click", () => zoomBy(1 / 1.25)); $("zFit").addEventListener("click", () => { zoom = fitZoom(curRoom()); renderMap(); });
+  // ----- trascinare dalla colonna di sinistra -----
+  document.addEventListener("dragstart", e => { const b = e.target.closest?.("[data-addt],[data-additem]"); if (b) { e.dataTransfer.setData("text/x-map", b.dataset.addt ? "t:" + b.dataset.addt : "e:" + b.dataset.additem); e.dataTransfer.effectAllowed = "copy"; } });
+  $("mWrap").addEventListener("dragover", e => { if ([...e.dataTransfer.types].includes("text/x-map")) { e.preventDefault(); $("mWrap").classList.add("over"); } });
+  $("mWrap").addEventListener("dragleave", e => { if (!$("mWrap").contains(e.relatedTarget)) $("mWrap").classList.remove("over"); });
+  $("mWrap").addEventListener("drop", async e => {
+    const v = e.dataTransfer.getData("text/x-map"); $("mWrap").classList.remove("over"); if (!v) return; e.preventDefault(); e.stopPropagation();
+    const p = svgPt(e), [k, id] = [v.slice(0, 1), v.slice(2)];
+    if (k === "t") await placeTable(id, p.x, p.y); else await addItem(id, p.x, p.y);
+  });
+  // ----- pannello proprietà -----
+  $("mProps").addEventListener("change", async e => {
+    if (wallMode) {
+      const r = curRoom(); if (!r) return; if (!r.pts) r.pts = geo(r).pts.map(p => [...p]);
+      const pts = r.pts, n = pts.length, v = Number(e.target.value);
+      if (e.target.dataset.wall !== undefined && v >= 10) {
+        const i = Number(e.target.dataset.wall), a = pts[i], j = (i + 1) % n, b = pts[j], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
+        pts[j] = [Math.round(a[0] + (b[0] - a[0]) / L * v), Math.round(a[1] + (b[1] - a[1]) / L * v)];
+      } else if (e.target.id === "vX" && selV !== null) pts[selV] = [Math.round(v), pts[selV][1]];
+      else if (e.target.id === "vY" && selV !== null) pts[selV] = [pts[selV][0], Math.round(v)];
+      else return;
+      renderMap(); await saveRoomShape(r); return;
+    }
+    const o = selObj(); if (!o) return; const v = Number(e.target.value);
+    switch (e.target.id) {
+      case "pW": if (v > 0) setSize(o, v, o.round ? v : o.d); break;
+      case "pD": if (v > 0) setSize(o, o.w, v); break;
+      case "pX": setPos(o, Math.round(v), o.y); break;
+      case "pY": setPos(o, o.x, Math.round(v)); break;
+      case "pR": setRot(o, v); break;
+      case "pL": o.ref.label = e.target.value.trim(); break;
+      case "pS": o.ref.shape = e.target.value; break;
+      default: return;
+    }
+    renderMap(); await saveObj(o);
+  });
+  const mapAct = async a => {
+    if (a === "wallsdone") { wallMode = false; selV = null; renderMap(); return; }
+    if (a === "delv") { const r = curRoom(); if (r && r.pts && r.pts.length > 3 && selV !== null) { r.pts.splice(selV, 1); selV = null; renderMap(); await saveRoomShape(r); } return; }
+    const o = selObj(); if (!o) return;
+    if (a === "rot90") { setRot(o, o.rot + 90); renderMap(); await saveObj(o); }
+    if (a === "resetsize") { o.ref.w = o.ref.d = null; sel = { ...sel }; renderMap(); await run("saveTable", { id: o.id, larghezza: "", profondita: "" }); }
+    if (a === "unplace") { const t = o.ref; t.room = ""; t.x = t.y = null; sel = null; render(); await run("saveTable", { id: t.id, sala: "", x: "", y: "" }); }
+    if (a === "del") { S.items.delete(o.id); sel = null; render(); await run("deleteItem", o.id); }
+    if (a === "dup") { const e = o.ref; const before = new Set(S.items.keys());
+      await run("saveItem", { sala: e.room, tipo: e.type, etichetta: e.label, x: e.x + 40, y: e.y + 40, larghezza: e.w, profondita: e.d, rotazione: e.rot, forma: e.shape });
+      const nid = [...S.items.keys()].find(k => !before.has(k)); if (nid) { sel = { kind: "e", id: nid }; render(); } }
+  };
+  // ----- sale -----
+  let roomEditing = null;
+  const openRoom = id => {
+    roomEditing = id || null; const r = id ? S.rooms.get(id) : null;
+    $("roomT").textContent = r ? "Misure della sala" : "Nuova sala";
+    $("rN").value = r ? r.name : "Sala " + (S.rooms.size + 1);
+    $("rW").value = r ? Math.round(geo(r).w) : 2000; $("rD").value = r ? Math.round(geo(r).h) : 1200;
+    $("rS").querySelector('[value="keep"]').hidden = !r; $("rS").value = r ? "keep" : "rett";
+    $("rDel").hidden = !r; delete $("rDel").dataset.confirm; $("rDel").textContent = "Elimina sala";
+    $("rNote").textContent = "Misure massime interne, in centimetri (es. 2000 = 20 m). Dopo potrai rifinire ogni muro con “Modifica muri” sulla mappa.";
+    $("ovRoom").classList.add("on"); setTimeout(() => $("rN").focus(), 50);
+  };
+  $("roomForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const r = roomEditing ? S.rooms.get(roomEditing) : null;
+    const W = Math.max(100, Math.round(Number($("rW").value) || 2000)), D = Math.max(100, Math.round(Number($("rD").value) || 1200)), k = $("rS").value;
+    let pts = null;
+    if (k === "keep" && r && r.pts) { const g = geo(r); pts = r.pts.map(p => [Math.round(g.x0 + (p[0] - g.x0) * W / (g.w || 1)), Math.round(g.y0 + (p[1] - g.y0) * D / (g.h || 1))]); }
+    else if (k !== "keep") pts = shapePts(k, W, D);
+    const data = { id: roomEditing || "", nome: $("rN").value.trim() || "Sala", larghezza: W, profondita: D, ordine: r ? r.order : (rooms().at(-1)?.order ?? 0) + 1, pareti: pts ? JSON.stringify(pts) : "" };
+    $("ovRoom").classList.remove("on");
+    const before = new Set(S.rooms.keys());
+    await run("saveRoom", data);
+    if (!roomEditing) { const nid = [...S.rooms.keys()].find(k => !before.has(k)); if (nid) room = nid; }
+    zoom = null; render();
+  });
+  $("rDel").addEventListener("click", async () => {
+    const b = $("rDel");
+    if (!b.dataset.confirm) { b.dataset.confirm = "1"; b.textContent = "Tocca di nuovo: elimina sala ed elementi"; return; }
+    $("ovRoom").classList.remove("on"); const id = roomEditing; room = null; sel = null; zoom = null;
+    await run("deleteRoom", id);
+  });
+  $("btnRoomNew").addEventListener("click", () => openRoom());
+  $("btnRoomEdit").addEventListener("click", () => openRoom(curRoom()?.id));
+  $("roomSel").addEventListener("change", e => { room = e.target.value; sel = null; zoom = null; renderMap(); });
+  // ----- stampa -----
+  $("btnPrint").addEventListener("click", () => {
+    const r = curRoom(); if (!r) return;
+    const placed = tables().filter(t => t.room === r.id && t.x !== null);
+    const wasWall = wallMode; wallMode = false;
+    const lists = placed.map(t => { const { arr } = seatMap(t.id); return `<div class="t"><b>${esc(t.name)}</b><ol>${arr.map((g, i) => `<li value="${i + 1}">${g ? esc(full(g)) : "<i>libero</i>"}</li>`).join("")}</ol></div>`; }).join("");
+    const w = window.open("", "_blank");
+    if (!w) { wallMode = wasWall; status("Il browser ha bloccato la finestra di stampa: consenti i pop-up per questa pagina."); return; }
+    w.document.write(`<!doctype html><html lang="it"><head><meta charset="utf-8"><title>${esc(r.name)} · Tableau K & F</title><link href="https:\/\/fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&display=swap" rel="stylesheet">
+      <style>body{font-family:"Cormorant Garamond",Georgia,serif;color:#3a2a26;margin:24px}h1{color:#6b1426;font-weight:500;margin:0 0 4px}p{margin:0 0 14px}svg{max-width:100%;height:auto}.ls{columns:4 180px;margin-top:18px;font-size:14px}.t{break-inside:avoid;margin:0 0 12px}.t b{color:#6b1426}ol{margin:4px 0 0;padding-left:22px}@page{size:A4 landscape;margin:12mm}@media print{.np{display:none}}</style></head>
+      <body><button class="np" onclick="print()" style="float:right;font-size:16px;padding:8px 16px">Stampa / Salva PDF</button><h1>${esc(r.name)}</h1><p>${fmtM(r.w)} × ${fmtM(r.d)} · Kristina &amp; Fabio · 19 giugno 2027</p>${roomSvg(r, true)}<div class="ls">${lists}</div></body></html>`);
+    w.document.close();
+    wallMode = wasWall;
+  });
+  document.addEventListener("keydown", async e => {
+    if (view === "mappa" && wallMode && selV !== null && (e.key === "Delete" || e.key === "Backspace") && !/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)) { e.preventDefault(); await mapAct("delv"); return; }
+    if (view !== "mappa" || !sel || /INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName) || document.querySelector(".ov.on")) return;
+    const o = selObj(); if (!o) return;
+    const st = e.shiftKey ? 1 : 10, mv = { ArrowLeft: [-st, 0], ArrowRight: [st, 0], ArrowUp: [0, -st], ArrowDown: [0, st] }[e.key];
+    if (mv) { e.preventDefault(); setPos(o, o.x + mv[0], o.y + mv[1]); renderMap(); clearTimeout(mapAct.t); mapAct.t = setTimeout(() => saveObj(o), 500); return; }
+    if ((e.key === "Delete" || e.key === "Backspace") && o.kind === "e") { e.preventDefault(); await mapAct("del"); }
+    if (e.key === "Escape") { sel = null; renderMap(); }
+  });
+
+  // ---------- add / edit ----------
+  let editing = null;
+  const openAdd = gid => {
+    editing = gid || null; const g = gid ? S.guests.get(gid) : null;
+    $("addT").textContent = g ? "Modifica invitato" : "Nuovo invitato";
+    $("fN").value = g?.first || ""; $("fC").value = g?.last || ""; $("fA").value = g?.age || "A"; $("fI").value = g?.intol || "";
+    $("fG").innerHTML = `<option value="_new">Nuova famiglia</option>` + [...S.groups.values()].sort((a, b) => a.label.localeCompare(b.label)).map(f => `<option value="${esc(f.id)}" ${g?.group === f.id ? "selected" : ""}>${esc(f.label)}</option>`).join("");
+    $("ovAdd").classList.add("on"); setTimeout(() => $("fN").focus(), 50);
+  };
+  $("btnAdd").addEventListener("click", () => openAdd());
+  $("addForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const first = $("fN").value.trim(), last = $("fC").value.trim(); if (!first || !last) return;
+    let gid = $("fG").value;
+    $("ovAdd").classList.remove("on");
+    if (gid === "_new") {
+      const before = new Set(S.groups.keys());
+      await run("saveGroup", { etichetta: "Famiglia " + last, messaggio: "", origine: "manuale" });
+      gid = [...S.groups.keys()].find(k => !before.has(k)) || "";
+    }
+    const old = editing ? S.guests.get(editing) : null;
+    await run("saveGuest", { id: editing || "", famiglia: gid, nome: first, cognome: last, eta: $("fA").value, intolleranze: $("fI").value.trim(), tavolo: old?.table || "", ordine: old?.seatAt || "", creato: old?.at || Date.now() });
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") { document.querySelectorAll(".ov.on").forEach(o => o.classList.remove("on")); if (picked) { picked = null; render(); } } });
+
+  setView("invitati");
+  load();
+  setInterval(() => { if (!busy && !mDrag && !document.hidden && !document.querySelector(".ov.on")) load(); }, 60000);
+}
+</script>
+
+</body>
+</html>
