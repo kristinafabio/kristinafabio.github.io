@@ -196,11 +196,14 @@ body.locked{overflow:hidden}
 .cta{margin-top:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 40px;border:1px solid var(--gold);background:var(--bur);color:#f6e7c8;font:500 21px/1 "Cormorant Garamond",serif;letter-spacing:.04em;border-radius:999px;cursor:pointer;box-shadow:inset 0 0 0 3px var(--bur),inset 0 0 0 4px rgb(217 191 134/.6),0 8px 16px -8px rgb(70 10 20/.6);transition:transform .2s,background .2s}
 .cta:hover{background:var(--bur3);transform:translateY(-1px)}
 .done{margin:26px 0 0;font-style:italic;color:var(--bur);font-size:19px;display:none}
+.editrow{font-size:16px;font-style:normal;color:var(--pink)}
+.editrow code{display:inline-block;margin:6px 0 10px;font:15px/1.4 "Cormorant Garamond",serif;font-weight:600;overflow-wrap:anywhere;color:var(--bur)}
 .sig{margin:30px 0 0;font:400 30px/1 "Pinyon Script",cursive;color:var(--gold)}
 </style>
     <p class="rsvp-by" data-t="by">Ti chiediamo di confermare la tua presenza<br>entro e non oltre il <strong>31 dicembre 2026</strong></p>
     <div><button class="cta" id="rsvpBtn" type="button">Ci sarò</button></div>
     <p class="done" id="doneLine"></p>
+    <div class="done editrow" id="editRow"><span id="editLinkT"></span><br><code id="editLink"></code><br><button class="copy" type="button" id="copyLink"></button></div>
     <p class="sig" data-t="sig">con amore, K &amp; F</p>
   </article>
 </section>
@@ -308,7 +311,12 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
       errNet: "Non siamo riusciti a inviare la risposta. Controlla la connessione e premi di nuovo Invia.",
       preview: "Anteprima: l'invio delle risposte sarà attivo sul sito kristinafabio.it.",
       thanks: n => `Grazie ${n}, abbiamo ricevuto la tua risposta. Non vediamo l'ora di festeggiare con voi!`,
-      sent: "Risposta inviata ✓", already: "Hai già inviato la tua risposta: grazie! Se devi cambiare qualcosa, scrivici.",
+      sent: "Risposta inviata ✓", already: "Hai già inviato la tua risposta: grazie!", writeUs: "Se devi cambiare qualcosa, scrivici.",
+      editBtn: "Modifica la risposta", editTitle: "Modifica la risposta", save: "Salva le modifiche", saving: "Salvataggio…",
+      saved: n => `Grazie ${n}, abbiamo aggiornato la tua risposta.`, editUntil: "Puoi modificarla fino al 31 marzo 2027.",
+      editLink: "Per modificarla da un altro telefono, conserva questo link:", copyLink: "Copia il link", copied: "Link copiato ✓",
+      editClosed: "Le modifiche sono chiuse. Se cambia qualcosa, scrivici.", errLoad: "Non riusciamo a recuperare la tua risposta. Riprova tra poco.",
+      notFound: "Non troviamo più questa risposta: puoi inviarne una nuova.",
       musicOn: "Musica: pausa", musicOff: "Musica: riprendi",
     },
     en: {
@@ -329,7 +337,12 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
       errNet: "We couldn't send your reply. Please check your connection and press Send again.",
       preview: "Preview: replies will be collected on kristinafabio.it.",
       thanks: n => `Thank you, ${n}! We have received your reply and can't wait to celebrate with you.`,
-      sent: "Reply sent ✓", already: "You have already sent your reply — thank you! If anything changes, just let us know.",
+      sent: "Reply sent ✓", already: "You have already sent your reply — thank you!", writeUs: "If anything changes, just let us know.",
+      editBtn: "Edit your reply", editTitle: "Edit your reply", save: "Save changes", saving: "Saving…",
+      saved: n => `Thank you, ${n}! We have updated your reply.`, editUntil: "You can edit it until 31 March 2027.",
+      editLink: "To edit it from another phone, keep this link:", copyLink: "Copy link", copied: "Link copied ✓",
+      editClosed: "Changes are now closed. If anything changes, just let us know.", errLoad: "We couldn't load your reply. Please try again shortly.",
+      notFound: "We can no longer find this reply: you can send a new one.",
       musicOn: "Music: pause", musicOff: "Music: play",
     },
     ru: {
@@ -350,7 +363,12 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
       errNet: "Не удалось отправить ответ. Проверьте подключение к интернету и нажмите «Отправить» ещё раз.",
       preview: "Предпросмотр: ответы будут собираться на сайте kristinafabio.it.",
       thanks: n => `Спасибо, ${n}! Мы получили ваш ответ и с нетерпением ждём встречи с вами.`,
-      sent: "Ответ отправлен ✓", already: "Вы уже отправили ответ — спасибо! Если что-то изменится, напишите нам.",
+      sent: "Ответ отправлен ✓", already: "Вы уже отправили ответ — спасибо!", writeUs: "Если что-то изменится, напишите нам.",
+      editBtn: "Изменить ответ", editTitle: "Изменить ответ", save: "Сохранить изменения", saving: "Сохранение…",
+      saved: n => `Спасибо, ${n}! Мы обновили ваш ответ.`, editUntil: "Изменить ответ можно до 31 марта 2027 года.",
+      editLink: "Чтобы изменить ответ с другого телефона, сохраните эту ссылку:", copyLink: "Скопировать ссылку", copied: "Ссылка скопирована ✓",
+      editClosed: "Изменения больше не принимаются. Если что-то изменится, напишите нам.", errLoad: "Не удалось загрузить ваш ответ. Попробуйте чуть позже.",
+      notFound: "Этот ответ больше не найден: вы можете отправить новый.",
       musicOn: "Музыка: пауза", musicOff: "Музыка: включить",
     },
   };
@@ -365,16 +383,26 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
     if (lang === "ru") { const a = n % 10, b = n % 100; return n + " " + forms[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2]; }
     return n + " " + forms[n === 1 ? 0 : 1];
   };
-  let doneKey = null;
+  let doneKey = null, doneName = "", sent = false, tok = null, editMode = false;
+  const updateDone = () => {
+    const dl = $("doneLine"), er = $("editRow"), b = $("rsvpBtn"), open = sent && tok && canEdit();
+    if (!sent) { dl.style.display = er.style.display = "none"; b.disabled = false; b.textContent = t("cta"); return; }
+    let msg = doneKey === "saved" ? t("saved")(doneName) : doneKey === "thanks" ? t("thanks")(doneName) : t("already");
+    msg += " " + (open ? t("editUntil") : tok ? t("editClosed") : t("writeUs"));
+    dl.textContent = msg; dl.style.display = "block";
+    b.disabled = !open; b.textContent = open ? t("editBtn") : t("sent");
+    er.style.display = open ? "block" : "none";
+    if (open) { $("editLinkT").textContent = t("editLink"); $("editLink").textContent = editUrl(); $("copyLink").textContent = t("copyLink"); }
+  };
   const applyLang = () => {
     document.documentElement.lang = lang; document.title = t("title");
     document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t(el.dataset.t); });
     document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));
     document.querySelectorAll("[data-talt]").forEach(el => el.setAttribute("alt", t(el.dataset.talt)));
     document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
-    $("rsvpBtn").textContent = $("rsvpBtn").disabled ? t("sent") : t("cta");
     music.setAttribute("aria-label", music.classList.contains("muted") ? t("musicOff") : t("musicOn"));
-    if (doneKey) $("doneLine").textContent = doneKey === "already" ? t("already") : t("thanks")(guests[0].n.trim());
+    if (editMode) { $("rsvpT").textContent = t("editTitle"); $("send").textContent = t("save"); }
+    updateDone();
     if ($("err").textContent) $("err").textContent = "";
     render();
   };
@@ -457,7 +485,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
 
   // Ospiti
   const AGE_KEYS = ["A", "15", "3"];
-  const guests = [{ n: "", c: "", a: "A", i: "" }];
+  const guests = [{ id: "", n: "", c: "", a: "A", i: "" }];
   const esc = t => String(t).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
   const render = () => {
     $("guests").innerHTML = guests.map((g, i) => `<fieldset class="g"><legend>${t("guest")} ${i + 1}</legend>
@@ -491,7 +519,7 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
     if (rm) { guests.splice(+rm.dataset.rm, 1); render(); }
   });
   $("add").addEventListener("click", () => {
-    guests.push({ n: "", c: guests[0].c, a: "A", i: "" }); render();
+    guests.push({ id: "", n: "", c: guests[0].c, a: "A", i: "" }); render();
     const i = guests.length - 1; $("n" + i).focus(); $("n" + i).scrollIntoView({ block: "center", behavior: "smooth" });
   });
   $("note").addEventListener("input", refresh);
@@ -499,11 +527,37 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
   const ov = $("ov");
   const openBox = () => { ov.classList.add("on"); setTimeout(() => $("n0").focus(), 50); };
   const closeBox = () => ov.classList.remove("on");
-  $("rsvpBtn").addEventListener("click", openBox);
+  $("rsvpBtn").addEventListener("click", async () => {
+    if (!(sent && tok && canEdit())) { setMode(false); openBox(); return; }
+    const b = $("rsvpBtn"); b.disabled = true;
+    try {
+      const j = await api({ azione: "leggi", chiave: tok });
+      if (!j.ok) { if (j.errore === "non-trovata") { forget(); setMode(false); openBox(); $("err").textContent = t("notFound"); } return; }
+      guests.length = 0;
+      j.persone.forEach(p => guests.push({ id: String(p.id), n: p.nome, c: p.cognome, a: AGE_KEYS.includes(String(p.eta)) ? String(p.eta) : "A", i: p.intolleranze || "" }));
+      if (!guests.length) guests.push({ id: "", n: "", c: "", a: "A", i: "" });
+      $("note").value = j.messaggio || "";
+      setMode(true); openBox();
+      b.disabled = false;
+    } catch { updateDone(); $("doneLine").textContent = t("errLoad"); }
+  });
   $("close").addEventListener("click", closeBox);
   ov.addEventListener("click", e => { if (e.target === ov) closeBox(); });
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeBox(); });
 
+  // Modifica della risposta: una chiave segreta per famiglia, salvata su questo telefono e nel link personale
+  const EDIT_UNTIL = new Date("2027-03-31T23:59:59+02:00").getTime();
+  const canEdit = () => Date.now() <= EDIT_UNTIL;
+  const api = async body => { const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(body) }); return r.json(); };
+  const remember = k => { tok = k; sent = true; try { localStorage.setItem("kf-rsvp", JSON.stringify({ k, t: Date.now() })); } catch {} };
+  const forget = () => { tok = null; sent = false; doneKey = null; try { localStorage.removeItem("kf-rsvp"); } catch {} updateDone(); };
+  const editUrl = () => location.origin + location.pathname + "?m=" + tok;
+  const setMode = on => {
+    const was = editMode; editMode = on;
+    $("rsvpT").textContent = t(on ? "editTitle" : "cta"); $("send").textContent = t(on ? "save" : "send"); $("err").textContent = "";
+    if (!on && was) { guests.length = 0; guests.push({ id: "", n: "", c: "", a: "A", i: "" }); $("note").value = ""; }
+    render();
+  };
   let sending = false;
   $("form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -512,34 +566,45 @@ input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border
     guests.forEach((g, i) => ["n", "c"].forEach(f => { if (!g[f].trim()) { const el = $(f + i); el.classList.add("bad"); first = first || el; } }));
     if (first) { $("err").textContent = t("errNames"); first.focus(); return; }
     const payload = {
-      persone: guests.map(g => ({ nome: g.n.trim(), cognome: g.c.trim(), eta: g.a, intolleranze: g.i.trim() })),
+      persone: guests.map(g => ({ id: g.id || "", nome: g.n.trim(), cognome: g.c.trim(), eta: g.a, intolleranze: g.i.trim() })),
       messaggio: $("note").value.trim(),
       origine: (location.hash.slice(1).slice(0, 14) + "/" + lang).replace(/^\//, ""),
       sito: $("hp").value,
     };
-    sending = true; $("send").disabled = true; $("send").textContent = t("sending"); $("err").textContent = "";
+    if (editMode) { payload.azione = "modifica"; payload.chiave = tok; }
+    sending = true; $("send").disabled = true; $("send").textContent = t(editMode ? "saving" : "sending"); $("err").textContent = "";
     try {
       if (API_URL.startsWith("INCOLLA")) { $("err").textContent = t("preview"); return; }
-      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
-      const j = await r.json();
-      if (!j.ok) throw new Error(j.errore || "errore");
-      closeBox();
-      const dl = $("doneLine");
-      doneKey = "thanks"; dl.textContent = t("thanks")(guests[0].n.trim());
-      dl.style.display = "block";
-      $("rsvpBtn").disabled = true; $("rsvpBtn").textContent = t("sent");
-      try { localStorage.setItem("kf-rsvp", new Date().toISOString()); } catch {}
+      const j = await api(payload);
+      if (!j.ok) {
+        if (j.errore === "scaduta") { $("err").textContent = t("editClosed"); return; }
+        if (j.errore === "non-trovata") { forget(); setMode(false); $("err").textContent = t("notFound"); return; }
+        throw new Error(j.errore || "errore");
+      }
+      if (!editMode && j.chiave) remember(j.chiave);
+      doneKey = editMode ? "saved" : "thanks"; doneName = guests[0].n.trim(); sent = true;
+      closeBox(); setMode(false); updateDone();
+      $("doneLine").scrollIntoView({ block: "center", behavior: "smooth" });
     } catch {
       $("err").textContent = t("errNet");
     } finally {
-      sending = false; $("send").disabled = false; $("send").textContent = t("send");
+      sending = false; $("send").disabled = false; $("send").textContent = t(editMode ? "save" : "send");
     }
   });
   try {
-    if (localStorage.getItem("kf-rsvp")) {
-      doneKey = "already"; $("doneLine").style.display = "block"; $("rsvpBtn").disabled = true;
-    }
+    const m = new URLSearchParams(location.search).get("m");
+    if (m && /^[a-f0-9]{20,64}$/i.test(m)) { remember(m); history.replaceState(null, "", location.pathname + location.hash); }
   } catch {}
+  try {
+    const raw = localStorage.getItem("kf-rsvp");
+    if (raw) { sent = true; doneKey = "already"; try { const o = JSON.parse(raw); if (o && o.k) tok = String(o.k); } catch {} }
+  } catch {}
+  $("copyLink").addEventListener("click", async () => {
+    const link = editUrl(), b = $("copyLink");
+    try { await navigator.clipboard.writeText(link); }
+    catch { const r = document.createRange(); r.selectNodeContents($("editLink")); const s = getSelection(); s.removeAllRanges(); s.addRange(r); try { document.execCommand("copy"); } catch {} }
+    b.textContent = t("copied"); setTimeout(() => { b.textContent = t("copyLink"); }, 2500);
+  });
   applyLang();
 }
 </script>
