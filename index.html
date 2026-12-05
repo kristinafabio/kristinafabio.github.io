@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kristina &amp; Fabio · 19 giugno 2027</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="Kristina e Fabio annunciano il loro matrimonio: 19 giugno 2027, Torre San Marco, Gardone Riviera.">
+<meta property="og:title" content="Kristina &amp; Fabio · 19 giugno 2027">
+<meta property="og:description" content="Annunciano il loro matrimonio. Tocca il sigillo per aprire l'invito.">
+<meta property="og:image" content="https://kristinafabio.it/anteprima.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://kristinafabio.it/">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#4b141d">
+<link rel="icon" type="image/png" href="giunchi.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Pinyon+Script&display=swap" rel="stylesheet">
+<style>
+/* VOICE: formale, tenero, "old money" — poche tinte, molta aria, dettagli fini.
+   IDEA: una vera busta di carta burgundy chiusa con ceralacca, posata su una tovaglia di lino.
+   PICTURE: la busta prima; poi il cartoncino avorio con la torre sul lago in vignetta seppia.
+   COLOUR and TYPE: burgundy #6b1426, avorio #fbf7ee, oro antico #b08d4a; Pinyon Script per i nomi, Cormorant Garamond per tutto il resto.
+   LAYOUT: un solo oggetto al centro dello schermo; il cartoncino scorre in una colonna stretta. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e2d6,#16110f);--bg2:light-dark(#ddd5c6,#0f0b0a);--ink:light-dark(#3a2a26,#efe6d8);--paper:#fbf7ee;--pink:#3a2a26;--bur:#6b1426;--bur2:#4d0d1b;--bur3:#842037;--gold:#b08d4a;--gold2:#d9bf86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+
+body{margin:0;color:var(--ink);font:17px/1.55 "Cormorant Garamond",Garamond,Georgia,serif;overflow-x:clip;background:
+ repeating-linear-gradient(0deg,rgb(0 0 0/.018) 0 1px,transparent 1px 3px),
+ repeating-linear-gradient(90deg,rgb(255 255 255/.03) 0 1px,transparent 1px 4px),
+ radial-gradient(ellipse at 50% 35%,var(--bg),var(--bg2));background-attachment:fixed}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#scene{position:fixed;inset:0;z-index:5;display:grid;place-items:center;align-content:center;padding:24px 14px;transition:opacity .9s ease}
+#scene.gone{opacity:0;pointer-events:none}
+body.locked{overflow:hidden}
+.env{position:relative;width:min(92vw,760px,calc((100dvh - 150px) * 1.45));aspect-ratio:1.45;perspective:1600px;container-type:inline-size;filter:drop-shadow(0 26px 30px rgb(40 8 14/.38)) drop-shadow(0 4px 6px rgb(40 8 14/.3))}
+.env>svg{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+.back{z-index:1;border-radius:3px}
+.letter{position:absolute;left:5%;right:5%;top:5%;height:90%;z-index:2;background:var(--paper);display:grid;place-items:center;box-shadow:0 0 14px rgb(0 0 0/.3)}
+.letter::before{content:"";position:absolute;inset:max(6px,1.4cqw);border:1px solid var(--gold);opacity:.7}
+.letter b{display:block;text-align:center;font:400 max(26px,8cqw)/1.05 "Pinyon Script",cursive;color:var(--bur)}
+.letter .e{display:block;text-align:center;font:400 max(18px,4.6cqw)/1 "Pinyon Script",cursive;color:var(--gold);margin:2px 0}
+.letter .ann{display:block;text-align:center;font:500 max(10px,2.1cqw)/2 "Cormorant Garamond",serif;letter-spacing:.3em;text-transform:uppercase;color:#6b4a44;margin-top:max(10px,3cqw)}
+.front{z-index:3}
+.orns{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden;transition:opacity .8s}
+.frame{position:absolute;top:0;bottom:0;left:max(8px,2.6cqw);right:max(8px,2.6cqw);border:1px solid rgb(0 0 0/.5);border-top:0;border-bottom:0;box-shadow:inset 1px 1px 0 rgb(255 220 220/.12),1px 1px 0 rgb(255 220 220/.12)}
+.frame::after{content:"";position:absolute;top:0;bottom:0;left:max(4px,1cqw);right:max(4px,1cqw);border:1px solid rgb(0 0 0/.35);border-top:0;border-bottom:0;box-shadow:inset 1px 1px 0 rgb(255 220 220/.1),1px 1px 0 rgb(255 220 220/.1)}
+.ros{position:absolute;width:max(28px,5.6cqw);height:max(28px,5.6cqw);bottom:min(-14px,-2.8cqw);z-index:1}
+.ros.bl{left:min(-14px,-2.8cqw)}.ros.br{right:min(-14px,-2.8cqw)}
+.blind{position:absolute;left:0;right:0;bottom:max(12px,4.2cqw);text-align:center;color:#45121b;text-shadow:-1px -1px 0 rgb(0 0 0/.45),1px 1px 0 rgb(255 200 205/.15);margin:0}
+.blind b{display:block;font:400 max(16px,4.2cqw)/1.1 "Pinyon Script",cursive}
+.blind span{display:block;font:500 max(9px,1.6cqw)/1.6 "Cormorant Garamond",serif;letter-spacing:.32em;margin-top:2px}
+.hint{position:absolute;left:0;right:0;top:calc(100% + 22px);text-align:center;margin:0;font-style:italic;font-size:18px;color:var(--ink);opacity:.8;transition:opacity .4s;pointer-events:none}
+.flap{z-index:4;transform-origin:50% 0;transition:transform 1s cubic-bezier(.5,0,.3,1),z-index 0s .5s,opacity .8s;filter:drop-shadow(0 4px 6px rgb(20 0 5/.5))}
+.seal{position:absolute;z-index:5;left:50%;top:59%;width:23%;aspect-ratio:1;translate:-50% -50%;border:0;padding:0;background:none;cursor:pointer;border-radius:50%;transition:transform .55s ease,opacity .55s ease}
+.seal img{width:100%;height:100%;display:block;filter:drop-shadow(2px 5px 4px rgb(10 0 3/.5)) drop-shadow(0 1px 1px rgb(10 0 3/.5))}
+.seal:hover{transform:scale(1.03)}
+.env.open .seal{transform:scale(.7) translateY(20px);opacity:0}
+.env.open .hint{opacity:0}
+.env.open .flap{transform:rotateX(180deg);z-index:0}
+.env.open .letter{animation:out 3.2s cubic-bezier(.45,0,.25,1) .85s forwards}
+@keyframes out{0%{transform:none}38%{transform:translateY(-62%)}55%{transform:translateY(-62%)}100%{transform:translateY(-12%) scale(1.1);box-shadow:0 30px 60px rgb(0 0 0/.35)}}
+.back,.front,.orns{transition:transform 1.3s cubic-bezier(.55,0,.6,1),opacity 1s}
+.env.open .back,.env.open .front,.env.open .orns{transform:translateY(60%);opacity:0;transition-delay:2.4s}
+.env.open .flap{opacity:0;transition:transform 1s cubic-bezier(.5,0,.3,1),z-index 0s .5s,opacity .8s 2.4s}
+.noanim,.noanim *{transition:none!important;animation:none!important}
+</style>
+<main id="scene">
+<style>
+.langs{position:fixed;bottom:max(22px,calc(env(safe-area-inset-bottom) + 14px));left:50%;translate:-50% 0;z-index:7;display:flex;align-items:center;gap:2px;padding:5px;border:1px solid var(--gold);border-radius:999px;background:light-dark(rgb(251 247 238/.9),rgb(33 24 22/.9));box-shadow:0 6px 18px rgb(40 8 14/.16);transition:opacity .4s;white-space:nowrap}
+.langs button{min-height:42px;padding:0 16px;border:0;border-radius:999px;background:none;cursor:pointer;font:500 18px/1 "Cormorant Garamond",serif;color:var(--ink);letter-spacing:.02em}
+.langs button:hover{background:rgb(176 141 74/.14)}
+.langs button[aria-pressed=true]{background:var(--bur);color:#f6e7c8}
+.langs i{display:none}
+@media(max-width:360px){.langs button{padding:0 11px;font-size:16px}}
+#scene.gone .langs{opacity:0}
+:lang(ru) .letter .e,:lang(ru) .sig,:lang(ru) .box h2,:lang(ru) .g legend{font-family:"Cormorant Garamond",serif;font-style:italic;font-weight:500}
+:lang(ru) .sig{font-size:24px}:lang(ru) .box h2{font-size:34px}:lang(ru) .g legend{font-size:20px}
+</style>
+<nav class="langs" id="langs" aria-label="Lingua · Language · Язык"><button type="button" data-lang="it" lang="it">Italiano</button><i aria-hidden="true">·</i><button type="button" data-lang="en" lang="en">English</button><i aria-hidden="true">·</i><button type="button" data-lang="ru" lang="ru">Русский</button></nav>
+
+  <div class="env" id="env">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <linearGradient id="gb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a121b"/><stop offset="1" stop-color="#3a0d15"/></linearGradient>
+        <linearGradient id="gf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#581a23"/><stop offset="1" stop-color="#4b141d"/></linearGradient>
+        <linearGradient id="gsl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#47111a"/><stop offset="1" stop-color="#521720"/></linearGradient>
+        <linearGradient id="gsr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#420f18"/><stop offset="1" stop-color="#4e151e"/></linearGradient>
+        <linearGradient id="gt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#511620"/><stop offset="1" stop-color="#5d1c26"/></linearGradient>
+        <filter id="grain" x="0" y="0" width="1" height="1"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4" result="n"/><feColorMatrix in="n" values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .9  0 0 0 .07 0" result="g"/><feComposite in="g" in2="SourceAlpha" operator="in"/></filter>
+        <filter id="lift" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="-2" stdDeviation="3" flood-color="#14020a" flood-opacity=".45"/></filter>
+        <filter id="relief" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="1.1" result="b"/>
+          <feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.15" lighting-color="#fff" result="d"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting>
+          <feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
+          <feBlend in="SourceGraphic" in2="d2" mode="multiply" result="m"/>
+          <feSpecularLighting in="b" surfaceScale="2.6" specularConstant=".75" specularExponent="16" lighting-color="#ffd8d2" result="s"><feDistantLight azimuth="225" elevation="42"/></feSpecularLighting>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+          <feComposite in="s2" in2="m" operator="arithmetic" k2=".55" k3="1"/>
+        </filter>
+        <filter id="wax" x="-15%" y="-15%" width="130%" height="130%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation="5" result="b"/>
+          <feDiffuseLighting in="b" surfaceScale="7" diffuseConstant="1.25" lighting-color="#fff" result="d"><feDistantLight azimuth="230" elevation="52"/></feDiffuseLighting>
+          <feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
+          <feBlend in="SourceGraphic" in2="d2" mode="multiply" result="m"/>
+          <feSpecularLighting in="b" surfaceScale="7" specularConstant="1" specularExponent="26" lighting-color="#ffe6e0" result="s"><feDistantLight azimuth="230" elevation="40"/></feSpecularLighting>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+          <feComposite in="s2" in2="m" operator="arithmetic" k2=".7" k3="1"/>
+        </filter>
+        <filter id="press" x="-10%" y="-10%" width="120%" height="120%">
+          <feGaussianBlur in="SourceAlpha" stdDeviation=".9" result="b"/>
+          <feDiffuseLighting in="b" surfaceScale="3.2" diffuseConstant="1.2" lighting-color="#fff" result="d"><feDistantLight azimuth="230" elevation="45"/></feDiffuseLighting>
+          <feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
+          <feBlend in="SourceGraphic" in2="d2" mode="multiply" result="m"/>
+          <feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".95" specularExponent="22" lighting-color="#ffe3dc" result="s"><feDistantLight azimuth="230" elevation="38"/></feSpecularLighting>
+          <feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+          <feComposite in="s2" in2="m" operator="arithmetic" k2=".7" k3="1"/>
+        </filter>
+        <radialGradient id="wx" cx=".4" cy=".36" r=".7"><stop offset="0" stop-color="#c22f40"/><stop offset=".6" stop-color="#9c1d2e"/><stop offset="1" stop-color="#6c0e1c"/></radialGradient>
+        <radialGradient id="wi" cx=".5" cy=".45" r=".6"><stop offset="0" stop-color="#861627"/><stop offset="1" stop-color="#9a1f31"/></radialGradient>
+      </defs>
+    </svg>
+    <svg class="back" viewBox="0 0 300 200" preserveAspectRatio="none" aria-hidden="true">
+      <rect width="300" height="200" fill="url(#gb)"/>
+    </svg>
+    <div class="letter" aria-hidden="true"><div><b>Kristina</b><em class="e" data-t="and">e</em><b>Fabio</b><span class="ann" data-t="ann">annunciano il loro<br>matrimonio</span></div></div>
+    <svg class="front" id="frontSvg" aria-hidden="true"></svg>
+    
+    <div class="orns" aria-hidden="true">
+      
+      <p class="blind"><b>Kristina &amp; Fabio</b><span>XIX · VI · MMXXVII</span></p>
+    </div>
+    <svg class="flap" id="flapSvg" aria-hidden="true"></svg>
+    <button class="seal" id="seal" aria-label="Apri l'invito" data-ta="seal"><img src="sigillo.png" alt="" width="720" height="720"></button>
+    <p class="hint" data-t="hint">Tocca il sigillo per aprire</p>
+  </div>
+</main>
+
+<style>
+#invite{display:none;padding:76px 14px 96px}
+#invite.show{display:block;animation:rise 1.2s cubic-bezier(.2,.7,.2,1) both}
+@keyframes rise{from{opacity:0;transform:translateY(60px) scale(.97)}}
+.card{position:relative;max-width:560px;margin:0 auto;background:var(--paper);color:var(--pink);padding:clamp(40px,8vw,64px) clamp(22px,7vw,58px) clamp(36px,7vw,54px);text-align:center;box-shadow:0 30px 50px -20px rgb(40 10 15/.45),0 2px 6px rgb(0 0 0/.12);border-radius:2px}
+.card::before,.card::after{content:"";position:absolute;pointer-events:none}
+.card::before{inset:12px;border:1px solid var(--gold);opacity:.75}
+.card::after{inset:17px;border:.5px solid var(--gold);opacity:.45}
+.crest{width:74px;height:74px;margin:0 auto 20px;border-radius:50%;border:1px solid var(--gold);box-shadow:inset 0 0 0 3px var(--paper),inset 0 0 0 3.6px var(--gold);display:flex;align-items:center;justify-content:center;padding:0}
+.crest img{width:62%;height:auto;display:block}
+.lead{font-style:italic;font-size:clamp(19px,4.4vw,23px);margin:0}
+.names{font:400 clamp(56px,15vw,92px)/.95 "Pinyon Script",cursive;color:var(--bur);margin:14px 0 6px}
+.names span{display:block;font-size:.5em;line-height:1.2;color:var(--gold)}
+.orn{width:180px;max-width:60%;height:18px;margin:18px auto;display:block}
+.date{margin:0;font-size:clamp(17px,3.8vw,19px);font-style:italic}
+.date strong{display:block;font:500 clamp(30px,7.5vw,42px)/1.1 "Cormorant Garamond",serif;font-style:normal;color:var(--bur);letter-spacing:.02em;margin-top:2px}
+.time{display:block;font-style:normal;font-size:clamp(17px,3.8vw,19px);color:inherit;margin-top:4px;white-space:nowrap}
+.tnote{display:block;font-style:italic;font-size:16px;color:#7a6a60}
+.place{margin:22px 0 0;font-size:clamp(17px,3.8vw,19px);font-style:italic}
+.place strong{display:block;font:500 clamp(28px,6.8vw,38px)/1.15 "Cormorant Garamond",serif;font-style:normal;color:var(--bur)}
+.place em{display:block;font-style:normal;margin-top:2px}
+</style>
+<section id="invite" aria-live="polite">
+  <article class="card">
+    <div class="crest" aria-hidden="true"><img src="giunchi.png" alt=""></div>
+    <p class="lead" data-t="lead">Sei invitato al matrimonio di</p>
+    <h1 class="names">Kristina<span>&amp;</span>Fabio</h1>
+    <svg class="orn" viewBox="0 0 180 18" aria-hidden="true"><path d="M0 9H70M110 9H180" stroke="#b08d4a" stroke-width=".8"/><path d="M90 2L97 9L90 16L83 9Z" fill="none" stroke="#b08d4a"/><circle cx="76" cy="9" r="1.6" fill="#b08d4a"/><circle cx="104" cy="9" r="1.6" fill="#b08d4a"/></svg>
+    <p class="date"><span data-t="when">che si terrà sabato</span><strong data-t="date">19 giugno 2027</strong><span class="time" data-t="time">inizio cerimonia ore 16:00</span></p>
+    <p class="place"><span data-t="at">presso</span><strong>Torre San Marco</strong><em data-t="where">Gardone Riviera · Lago di Garda</em></p>
+
+<style>
+.photo{margin:34px 0 0;padding:0}
+.pic{background:var(--paper)}
+.pic img{width:100%;height:auto;display:block}
+.photo figcaption{font-style:italic;font-size:15px;color:#7a6a60;margin-top:12px}
+.addr{font-size:16px;margin:22px 0 0;color:#5d4b44;line-height:1.6}
+.addr a{color:var(--bur);text-underline-offset:3px}
+</style>
+    <figure class="photo">
+      <div class="pic" id="photoFrame"><img src="torre-schizzo.jpg" width="1200" height="960" alt="Schizzo a matita della Torre San Marco sul Lago di Garda" data-talt="alt"></div>
+    </figure>
+    <p class="addr">Corso Giuseppe Zanardelli 142, Gardone Riviera ·
+      <a href="https://www.google.com/maps/search/?api=1&amp;query=Torre+San+Marco+Gardone+Riviera" target="_blank" rel="noopener" data-t="maps">Apri in Maps</a></p>
+
+<style>
+.rsvp-by{margin:34px 0 0;font-style:italic;font-size:clamp(17px,3.8vw,19px);line-height:1.45}
+.rsvp-by strong{font-style:normal;font-weight:600;color:var(--bur)}
+.cta{margin-top:18px;display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 40px;border:1px solid var(--gold);background:var(--bur);color:#f6e7c8;font:500 21px/1 "Cormorant Garamond",serif;letter-spacing:.04em;border-radius:999px;cursor:pointer;box-shadow:inset 0 0 0 3px var(--bur),inset 0 0 0 4px rgb(217 191 134/.6),0 8px 16px -8px rgb(70 10 20/.6);transition:transform .2s,background .2s}
+.cta:hover{background:var(--bur3);transform:translateY(-1px)}
+.done{margin:26px 0 0;font-style:italic;color:var(--bur);font-size:19px;display:none}
+.sig{margin:30px 0 0;font:400 30px/1 "Pinyon Script",cursive;color:var(--gold)}
+</style>
+    <p class="rsvp-by" data-t="by">Ti chiediamo di confermare la tua presenza<br>entro e non oltre il <strong>31 dicembre 2026</strong></p>
+    <div><button class="cta" id="rsvpBtn" type="button">Ci sarò</button></div>
+    <p class="done" id="doneLine"></p>
+    <p class="sig" data-t="sig">con amore, K &amp; F</p>
+  </article>
+</section>
+
+<style>
+.overlay{position:fixed;inset:0;z-index:20;background:rgb(25 8 12/.55);backdrop-filter:blur(3px);display:none;place-items:center;padding:16px;overflow-y:auto}
+.overlay.on{display:grid;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}}
+.box{position:relative;width:100%;max-width:440px;background:var(--paper);color:var(--pink);padding:34px clamp(20px,6vw,36px) 28px;border-radius:3px;box-shadow:0 30px 60px rgb(0 0 0/.4);animation:rise .5s cubic-bezier(.2,.7,.2,1)}
+.box::before{content:"";position:absolute;inset:8px;border:1px solid var(--gold);opacity:.6;pointer-events:none}
+.box h2{font:400 40px/1 "Pinyon Script",cursive;color:var(--bur);margin:0 0 4px;text-align:center}
+.box .sub{text-align:center;font-style:italic;margin:0 0 20px;font-size:17px}
+.x{position:absolute;top:12px;right:12px;width:44px;height:44px;border:0;background:none;cursor:pointer;font-size:28px;line-height:1;color:#7a6a60;z-index:1}
+label.f{display:block;font-size:16px;margin:0 0 6px;font-weight:600}
+input,textarea{width:100%;font:16px/1.4 "Cormorant Garamond",serif;font-size:18px;color:var(--pink);background:#fff;border:1px solid #d8c7a8;border-radius:2px;padding:10px 12px}
+textarea{min-height:70px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:0;border-color:transparent}
+.intro{text-align:center;font-size:16px;margin:-8px 0 18px;color:#6b5a52}
+.g{position:relative;border:1px solid #e3d4b8;background:#fffdf8;padding:14px 14px 12px;margin:0 0 12px;animation:fade .3s ease}
+.g legend{font:400 24px/1 "Pinyon Script",cursive;color:var(--bur);padding:0 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:400px){.two{grid-template-columns:1fr}}
+.g label{display:block;font-size:15px;font-weight:600;margin:0 0 4px}
+.g .lab{display:block;font-size:15px;font-weight:600;margin:12px 0 6px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--gold);border-radius:3px;overflow:hidden}
+.seg button{min-height:44px;border:0;border-left:1px solid #e3d4b8;background:#fff;cursor:pointer;font-size:15px;line-height:1.15;padding:4px 6px;color:var(--pink)}
+.seg button:first-child{border-left:0}
+.seg button[aria-pressed=true]{background:var(--bur);color:#f6e7c8}
+.rm{position:absolute;top:-6px;right:4px;width:44px;height:44px;border:0;background:none;cursor:pointer;color:#8c7a70;font-size:15px;text-decoration:underline;text-underline-offset:3px;width:auto;padding:0 6px}
+.bad{border-color:#a3162f!important;background:#fff6f6}
+.add{width:100%;min-height:50px;border:1px dashed var(--gold);background:none;cursor:pointer;font-size:18px;color:var(--bur);border-radius:3px}
+.add span{font-size:22px;margin-right:4px}
+.add:hover{background:#fff}
+.tot{text-align:right;font-style:italic;margin:10px 0 18px;font-size:17px}
+.tot b{font-style:normal;color:var(--bur)}
+.err{color:#a3162f;font-size:16px;min-height:1.4em;margin:6px 0 0}
+.send{width:100%;margin-top:8px;text-decoration:none}
+.cta:disabled{opacity:.75;cursor:default;transform:none}
+.fall{display:none;font-size:16px;margin-top:16px;padding-top:14px;border-top:1px solid #eadfc9}
+.fall p{margin:0 0 8px}
+.fall code{font:15px/1.4 "Cormorant Garamond",serif;font-weight:600;overflow-wrap:anywhere}
+.copy{min-height:44px;padding:0 18px;border:1px solid var(--gold);background:#fff;border-radius:999px;cursor:pointer;color:var(--bur);font-size:17px}
+</style>
+<div class="overlay" id="ov" role="dialog" aria-modal="true" aria-labelledby="rsvpT">
+  <form class="box" id="form" novalidate>
+    <button class="x" type="button" id="close" aria-label="Chiudi" data-ta="close">×</button>
+    <h2 id="rsvpT" data-t="cta">Ci sarò</h2>
+    <p class="sub" data-t="sub">Kristina e Fabio, 19 giugno 2027</p>
+    <p class="intro" data-t="intro">Inserisci il tuo nome e il nome delle persone che verranno con te.</p>
+    <div id="guests"></div>
+    <button class="add" type="button" id="add"><span aria-hidden="true">+</span> <span data-t="add">Aggiungi un'altra persona</span></button>
+    <p class="tot" id="tot"></p>
+    <label class="f" for="note" data-t="msg">Un messaggio per gli sposi <small style="font-weight:400;font-style:italic">(facoltativo)</small></label>
+    <textarea id="note" name="note"></textarea>
+    <p class="err" id="err"></p>
+    <input type="text" name="sito" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+    <button class="cta send" id="send" type="submit" data-t="send">Invia</button>
+  </form>
+</div>
+
+<style>
+.music{position:fixed;right:16px;bottom:16px;z-index:10;width:48px;height:48px;border-radius:50%;border:1px solid var(--gold);background:var(--bur);color:#f3dfb4;display:none;place-items:center;cursor:pointer;box-shadow:0 6px 14px rgb(0 0 0/.3)}
+.music.on{display:grid}
+.music svg{width:22px;height:22px}
+.music .off{display:none}
+.music.muted .on1{display:none}.music.muted .off{display:block}
+</style>
+<button class="music" id="music" type="button" aria-label="Musica: pausa">
+  <svg class="on1" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9 18.5a3 3 0 1 1-2-2.83V5l12-2v12.5a3 3 0 1 1-2-2.83V7.1L9 8.5z"/></svg>
+  <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 18V5l11-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="15" r="2.5"/><path d="M3 3l18 18"/></svg>
+</button>
+
+<style>
+.backbtn{position:absolute;left:14px;top:14px;z-index:10;display:none;align-items:center;gap:6px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;border:1px solid var(--gold);background:var(--bur);color:#f3dfb4;cursor:pointer;font-size:17px;box-shadow:0 6px 14px rgb(0 0 0/.3)}
+.backbtn.on{display:inline-flex}
+.backbtn svg{width:18px;height:18px}
+</style>
+<button class="backbtn" id="backBtn" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span data-t="back">Torna alla busta</span></button>
+<script>
+{
+  // Indirizzi a cui arrivano le conferme
+  // Indirizzo del database (Google Apps Script › Distribuisci › URL dell'app web)
+  const API_URL = "https://script.google.com/macros/s/AKfycbxqoBJMysW2Mi2H-xV0_dm91evLRHL-v8wrZ7QM8CrlErd4q4vW-uuuEoshWwc4rJzlIg/exec";
+
+  const $ = id => document.getElementById(id);
+  const env = $("env"), scene = $("scene"), invite = $("invite"), music = $("music"), backBtn = $("backBtn");
+  document.body.classList.add("locked");
+  // ---------- Lingue ----------
+  const T = {
+    it: {
+      title: "Kristina & Fabio · 19 giugno 2027", hint: "Tocca il sigillo per aprire", seal: "Apri l'invito",
+      and: "e", ann: "annunciano il loro<br>matrimonio",
+      lead: "Sei invitato al matrimonio di", when: "che si terrà sabato", date: "19 giugno 2027", time: "inizio cerimonia ore 16:00",
+      at: "presso", where: "Gardone Riviera · Lago di Garda", maps: "Apri in Maps", alt: "Schizzo a matita della Torre San Marco sul Lago di Garda",
+      by: "Ti chiediamo di confermare la tua presenza<br>entro e non oltre il <strong>31 dicembre 2026</strong>",
+      cta: "Ci sarò", sig: "con amore, K &amp; F", back: "Torna alla busta", close: "Chiudi",
+      sub: "Kristina e Fabio, 19 giugno 2027", intro: "Inserisci il tuo nome e il nome delle persone che verranno con te.",
+      guest: "Ospite", remove: "Rimuovi", first: "Nome", last: "Cognome", age: "Età",
+      ages: { A: "Adulto", "15": "Dai 3 ai 15 anni", "3": "Sotto i 3 anni" },
+      intol: "Intolleranze o allergie", opt: "(facoltativo)", add: "Aggiungi un'altra persona",
+      msg: 'Un messaggio per gli sposi <small style="font-weight:400;font-style:italic">(facoltativo)</small>',
+      send: "Invia", sending: "Invio in corso…", total: "Totale",
+      people: ["persona", "persone"], adults: ["adulto", "adulti"], kids15: ["bambino dai 3 ai 15 anni", "bambini dai 3 ai 15 anni"], kids3: ["bambino sotto i 3 anni", "bambini sotto i 3 anni"],
+      errNames: "Inserisci nome e cognome di ogni ospite, per favore.",
+      errNet: "Non siamo riusciti a inviare la risposta. Controlla la connessione e premi di nuovo Invia.",
+      preview: "Anteprima: l'invio delle risposte sarà attivo sul sito kristinafabio.it.",
+      thanks: n => `Grazie ${n}, abbiamo ricevuto la tua risposta. Non vediamo l'ora di festeggiare con voi!`,
+      sent: "Risposta inviata ✓", already: "Hai già inviato la tua risposta: grazie! Se devi cambiare qualcosa, scrivici.",
+      musicOn: "Musica: pausa", musicOff: "Musica: riprendi",
+    },
+    en: {
+      title: "Kristina & Fabio · 19 June 2027", hint: "Tap the seal to open", seal: "Open the invitation",
+      and: "&amp;", ann: "are delighted to announce<br>their wedding",
+      lead: "You are invited to the wedding of", when: "which will take place on Saturday", date: "19 June 2027", time: "ceremony begins at 4:00 pm",
+      at: "at", where: "Gardone Riviera · Lake Garda", maps: "Open in Maps", alt: "Pencil sketch of Torre San Marco on Lake Garda",
+      by: "Kindly confirm your attendance<br>no later than <strong>31 December 2026</strong>",
+      cta: "I'll be there", sig: "with love, K &amp; F", back: "Back to the envelope", close: "Close",
+      sub: "Kristina &amp; Fabio, 19 June 2027", intro: "Please enter your name and the names of those coming with you.",
+      guest: "Guest", remove: "Remove", first: "First name", last: "Last name", age: "Age",
+      ages: { A: "Adult", "15": "Aged 3 to 15", "3": "Under 3" },
+      intol: "Food intolerances or allergies", opt: "(optional)", add: "Add another person",
+      msg: 'A message for the couple <small style="font-weight:400;font-style:italic">(optional)</small>',
+      send: "Send", sending: "Sending…", total: "Total",
+      people: ["person", "people"], adults: ["adult", "adults"], kids15: ["child aged 3–15", "children aged 3–15"], kids3: ["child under 3", "children under 3"],
+      errNames: "Please enter the first and last name of every guest.",
+      errNet: "We couldn't send your reply. Please check your connection and press Send again.",
+      preview: "Preview: replies will be collected on kristinafabio.it.",
+      thanks: n => `Thank you, ${n}! We have received your reply and can't wait to celebrate with you.`,
+      sent: "Reply sent ✓", already: "You have already sent your reply — thank you! If anything changes, just let us know.",
+      musicOn: "Music: pause", musicOff: "Music: play",
+    },
+    ru: {
+      title: "Kristina & Fabio · 19 июня 2027", hint: "Коснитесь печати, чтобы открыть", seal: "Открыть приглашение",
+      and: "и", ann: "объявляют<br>о своей свадьбе",
+      lead: "Вы приглашены на свадьбу", when: "которая состоится в субботу", date: "19 июня 2027 года", time: "начало церемонии в 16:00",
+      at: "место проведения", where: "Гардоне-Ривьера · озеро Гарда", maps: "Открыть на карте", alt: "Карандашный набросок Torre San Marco на озере Гарда",
+      by: "Просим подтвердить ваше присутствие<br>не позднее <strong>31 декабря 2026 года</strong>",
+      cta: "Я приду", sig: "с любовью, K &amp; F", back: "Назад к конверту", close: "Закрыть",
+      sub: "Kristina &amp; Fabio, 19 июня 2027 года", intro: "Укажите своё имя и имена тех, кто придёт вместе с вами.",
+      guest: "Гость", remove: "Удалить", first: "Имя", last: "Фамилия", age: "Возраст",
+      ages: { A: "Взрослый", "15": "От 3 до 15 лет", "3": "До 3 лет" },
+      intol: "Пищевая непереносимость или аллергия", opt: "(необязательно)", add: "Добавить ещё одного гостя",
+      msg: 'Пожелание молодожёнам <small style="font-weight:400;font-style:italic">(необязательно)</small>',
+      send: "Отправить", sending: "Отправка…", total: "Всего",
+      people: ["человек", "человека", "человек"], adults: ["взрослый", "взрослых", "взрослых"], kids15: ["ребёнок от 3 до 15 лет", "ребёнка от 3 до 15 лет", "детей от 3 до 15 лет"], kids3: ["ребёнок до 3 лет", "ребёнка до 3 лет", "детей до 3 лет"],
+      errNames: "Пожалуйста, укажите имя и фамилию каждого гостя.",
+      errNet: "Не удалось отправить ответ. Проверьте подключение к интернету и нажмите «Отправить» ещё раз.",
+      preview: "Предпросмотр: ответы будут собираться на сайте kristinafabio.it.",
+      thanks: n => `Спасибо, ${n}! Мы получили ваш ответ и с нетерпением ждём встречи с вами.`,
+      sent: "Ответ отправлен ✓", already: "Вы уже отправили ответ — спасибо! Если что-то изменится, напишите нам.",
+      musicOn: "Музыка: пауза", musicOff: "Музыка: включить",
+    },
+  };
+  const pickLang = () => {
+    try { const s = localStorage.getItem("kf-lang"); if (T[s]) return s; } catch {}
+    const n = (navigator.language || "it").slice(0, 2).toLowerCase();
+    return n === "ru" || n === "uk" || n === "be" || n === "kk" ? "ru" : n === "it" ? "it" : n === "en" ? "en" : "it";
+  };
+  let lang = pickLang();
+  const t = k => T[lang][k];
+  const plural = (n, forms) => {
+    if (lang === "ru") { const a = n % 10, b = n % 100; return n + " " + forms[a === 1 && b !== 11 ? 0 : a >= 2 && a <= 4 && (b < 12 || b > 14) ? 1 : 2]; }
+    return n + " " + forms[n === 1 ? 0 : 1];
+  };
+  let doneKey = null;
+  const applyLang = () => {
+    document.documentElement.lang = lang; document.title = t("title");
+    document.querySelectorAll("[data-t]").forEach(el => { el.innerHTML = t(el.dataset.t); });
+    document.querySelectorAll("[data-ta]").forEach(el => el.setAttribute("aria-label", t(el.dataset.ta)));
+    document.querySelectorAll("[data-talt]").forEach(el => el.setAttribute("alt", t(el.dataset.talt)));
+    document.querySelectorAll("#langs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+    $("rsvpBtn").textContent = $("rsvpBtn").disabled ? t("sent") : t("cta");
+    music.setAttribute("aria-label", music.classList.contains("muted") ? t("musicOff") : t("musicOn"));
+    if (doneKey) $("doneLine").textContent = doneKey === "already" ? t("already") : t("thanks")(guests[0].n.trim());
+    if ($("err").textContent) $("err").textContent = "";
+    render();
+  };
+  $("langs").addEventListener("click", e => {
+    const b = e.target.closest("button[data-lang]"); if (!b) return;
+    lang = b.dataset.lang; try { localStorage.setItem("kf-lang", lang); } catch {}
+    applyLang();
+  });
+  // Busta: geometria in pixel reali, così le linee in rilievo restano parallele
+  const NS = "http://www.w3.org/2000/svg";
+  const drawEnv = () => {
+    const W = env.clientWidth, H = env.clientHeight; if (!W || !H) return;
+    const T = H * .59, Bp = H * .49, Sp = H * .56, cxm = W / 2;
+    const m = Math.min(W, H), d1 = Math.max(10, m * .022), d2 = d1 + Math.max(6, m * .012);
+    // linea parallela a un lato a V (da (0,ey) all'apice (cxm,ay)), spostata di d verso dir (+1 giù, -1 su)
+    const vLine = (ey, ay, d, dir) => {
+      const ux = cxm, uy = ay - ey, len = Math.hypot(ux, uy);
+      let nx = -uy / len, ny = ux / len; if (Math.sign(ny) !== dir) { nx = -nx; ny = -ny; }
+      const px = nx * d, py = ey + ny * d;
+      const t = (cxm - px) / ux, apy = py + uy * t;
+      const t0 = (-4 - px) / ux, sy = py + uy * t0;
+      return `M-4 ${sy.toFixed(1)}L${cxm} ${apy.toFixed(1)}L${W + 4} ${sy.toFixed(1)}`;
+    };
+    const f1 = Math.max(8, W * .026), f2 = f1 + Math.max(4, W * .01);
+    const relief = p => `<path d="${p}" fill="none" stroke="#ffd0d6" stroke-opacity=".13" stroke-width="1" transform="translate(.8 1)"/><path d="${p}" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="1"/>`;
+    const f = $("frontSvg"), fl = $("flapSvg");
+    [f, fl].forEach(s => { s.setAttribute("viewBox", `0 0 ${W} ${H}`); s.setAttribute("width", W); s.setAttribute("height", H); });
+    f.innerHTML = `<path d="M0 0L${cxm} ${Sp}L0 ${H}Z" fill="url(#gsl)"/><path d="M${W} 0L${cxm} ${Sp}L${W} ${H}Z" fill="url(#gsr)"/>
+      ${[f1, f2, W - f1, W - f2].map(x => relief(`M${x.toFixed(1)} -2V${H + 2}`)).join("")}
+      <path d="M0 ${H}L${cxm} ${Bp}L${W} ${H}Z" fill="url(#gf)" filter="url(#lift)"/>
+      <path d="M0 ${H}L${cxm} ${Bp}L${W} ${H}" fill="none" stroke="#ffd6da" stroke-opacity=".18" stroke-width="1" transform="translate(0 1.2)"/>
+      ${relief(vLine(H, Bp, d1, 1))}${relief(vLine(H, Bp, d2, 1))}
+      <rect width="${W}" height="${H}" filter="url(#grain)"/>`;
+    const r = Math.min(14, m * .02);
+    const FP = `M0 0H${W}L${cxm + r} ${T - r * .8}Q${cxm} ${T + r * .2} ${cxm - r} ${T - r * .8}Z`;
+    fl.innerHTML = `<path d="${FP}" fill="url(#gt)"/>
+      <path d="M0 0L${cxm - r} ${T - r * .8}Q${cxm} ${T + r * .2} ${cxm + r} ${T - r * .8}L${W} 0" fill="none" stroke="#ffd6da" stroke-opacity=".16" stroke-width="1" transform="translate(0 -1)"/>
+      ${relief(vLine(0, T, d1, -1))}${relief(vLine(0, T, d2, -1))}
+      <path d="${FP}" filter="url(#grain)"/>`;
+  };
+  drawEnv();
+  const envRO = new ResizeObserver(drawEnv); envRO.observe(env);
+
+  const audio = new Audio("lujon.mp3");
+  audio.loop = true; audio.volume = 0;
+  let fadeT = null;
+  const fadeTo = v => { clearInterval(fadeT); fadeT = setInterval(() => {
+    const d = v - audio.volume; if (Math.abs(d) < .03) { audio.volume = v; clearInterval(fadeT); if (!v) audio.pause(); return; }
+    audio.volume = Math.max(0, Math.min(1, audio.volume + Math.sign(d) * .03)); }, 60); };
+  const play = () => { audio.play().then(() => { fadeTo(.7); music.classList.remove("muted"); music.setAttribute("aria-label", t("musicOn")); }).catch(() => music.classList.add("muted")); };
+
+  let opened = false, timers = [];
+  const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  $("seal").addEventListener("click", () => {
+    if (opened) return; opened = true;
+    try { audio.currentTime = 0; } catch {}
+    play();
+    env.classList.add("open");
+    const r = reduce();
+    timers.push(setTimeout(() => scene.classList.add("gone"), r ? 50 : 4300));
+    timers.push(setTimeout(() => {
+      scene.style.display = "none"; document.body.classList.remove("locked");
+      invite.classList.add("show"); music.classList.add("on"); backBtn.classList.add("on"); window.scrollTo(0, 0);
+    }, r ? 100 : 5100));
+  });
+  backBtn.addEventListener("click", () => {
+    timers.forEach(clearTimeout); timers = [];
+    closeBox(); clearInterval(fadeT); audio.pause(); audio.volume = 0; try { audio.currentTime = 0; } catch {}
+    invite.classList.remove("show"); music.classList.remove("on"); backBtn.classList.remove("on");
+    scene.classList.add("noanim"); env.classList.remove("open");
+    scene.style.display = ""; void scene.offsetWidth;
+    scene.classList.remove("noanim"); scene.classList.remove("gone");
+    document.body.classList.add("locked"); window.scrollTo(0, 0);
+    opened = false;
+  });
+  music.addEventListener("click", () => {
+    if (audio.paused || music.classList.contains("muted")) play();
+    else { fadeTo(0); music.classList.add("muted"); music.setAttribute("aria-label", t("musicOff")); }
+  });
+
+  // Ospiti
+  const AGE_KEYS = ["A", "15", "3"];
+  const guests = [{ n: "", c: "", a: "A", i: "" }];
+  const esc = t => String(t).replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+  const render = () => {
+    $("guests").innerHTML = guests.map((g, i) => `<fieldset class="g"><legend>${t("guest")} ${i + 1}</legend>
+      ${i ? `<button type="button" class="rm" data-rm="${i}">${t("remove")}</button>` : ""}
+      <div class="two"><div><label for="n${i}">${t("first")}</label><input id="n${i}" data-i="${i}" data-f="n" value="${esc(g.n)}" autocomplete="${i ? "off" : "given-name"}"></div>
+      <div><label for="c${i}">${t("last")}</label><input id="c${i}" data-i="${i}" data-f="c" value="${esc(g.c)}" autocomplete="${i ? "off" : "family-name"}"></div></div>
+      <p class="lab" id="l${i}">${t("age")}</p>
+      <div class="seg" role="group" aria-labelledby="l${i}">${AGE_KEYS.map(k => `<button type="button" data-i="${i}" data-a="${k}" aria-pressed="${g.a === k}">${t("ages")[k]}</button>`).join("")}</div>
+      <label class="lab" for="i${i}">${t("intol")} <small style="font-weight:400;font-style:italic">${t("opt")}</small></label><input id="i${i}" data-i="${i}" data-f="i" value="${esc(g.i)}" autocomplete="off">
+    </fieldset>`).join("");
+    refresh();
+  };
+  const count = k => guests.filter(g => g.a === k).length;
+  const fullName = g => (g.n.trim() + " " + g.c.trim()).trim();
+  const refresh = () => {
+    const parts = [plural(count("A"), t("adults"))];
+    if (count("15")) parts.push(plural(count("15"), t("kids15")));
+    if (count("3")) parts.push(plural(count("3"), t("kids3")));
+    $("tot").innerHTML = "";
+    const b = document.createElement("b"); b.textContent = plural(guests.length, t("people"));
+    $("tot").append(t("total") + ": ", b, " · " + parts.join(", "));
+  };
+  $("guests").addEventListener("input", e => {
+    const t = e.target; if (!t.dataset.f) return;
+    guests[+t.dataset.i][t.dataset.f] = t.value; t.classList.remove("bad"); $("err").textContent = ""; refresh();
+  });
+  $("guests").addEventListener("click", e => {
+    const a = e.target.closest("button[data-a]");
+    if (a) { guests[+a.dataset.i].a = a.dataset.a; a.parentElement.querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === a)); refresh(); return; }
+    const rm = e.target.closest("button[data-rm]");
+    if (rm) { guests.splice(+rm.dataset.rm, 1); render(); }
+  });
+  $("add").addEventListener("click", () => {
+    guests.push({ n: "", c: guests[0].c, a: "A", i: "" }); render();
+    const i = guests.length - 1; $("n" + i).focus(); $("n" + i).scrollIntoView({ block: "center", behavior: "smooth" });
+  });
+  $("note").addEventListener("input", refresh);
+
+  const ov = $("ov");
+  const openBox = () => { ov.classList.add("on"); setTimeout(() => $("n0").focus(), 50); };
+  const closeBox = () => ov.classList.remove("on");
+  $("rsvpBtn").addEventListener("click", openBox);
+  $("close").addEventListener("click", closeBox);
+  ov.addEventListener("click", e => { if (e.target === ov) closeBox(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeBox(); });
+
+  let sending = false;
+  $("form").addEventListener("submit", async e => {
+    e.preventDefault();
+    if (sending) return;
+    let first = null;
+    guests.forEach((g, i) => ["n", "c"].forEach(f => { if (!g[f].trim()) { const el = $(f + i); el.classList.add("bad"); first = first || el; } }));
+    if (first) { $("err").textContent = t("errNames"); first.focus(); return; }
+    const payload = {
+      persone: guests.map(g => ({ nome: g.n.trim(), cognome: g.c.trim(), eta: g.a, intolleranze: g.i.trim() })),
+      messaggio: $("note").value.trim(),
+      origine: (location.hash.slice(1).slice(0, 14) + "/" + lang).replace(/^\//, ""),
+      sito: $("hp").value,
+    };
+    sending = true; $("send").disabled = true; $("send").textContent = t("sending"); $("err").textContent = "";
+    try {
+      if (API_URL.startsWith("INCOLLA")) { $("err").textContent = t("preview"); return; }
+      const r = await fetch(API_URL, { method: "POST", body: JSON.stringify(payload) });
+      const j = await r.json();
+      if (!j.ok) throw new Error(j.errore || "errore");
+      closeBox();
+      const dl = $("doneLine");
+      doneKey = "thanks"; dl.textContent = t("thanks")(guests[0].n.trim());
+      dl.style.display = "block";
+      $("rsvpBtn").disabled = true; $("rsvpBtn").textContent = t("sent");
+      try { localStorage.setItem("kf-rsvp", new Date().toISOString()); } catch {}
+    } catch {
+      $("err").textContent = t("errNet");
+    } finally {
+      sending = false; $("send").disabled = false; $("send").textContent = t("send");
+    }
+  });
+  try {
+    if (localStorage.getItem("kf-rsvp")) {
+      doneKey = "already"; $("doneLine").style.display = "block"; $("rsvpBtn").disabled = true;
+    }
+  } catch {}
+  applyLang();
+}
+</script>
+</body>
+</html>
