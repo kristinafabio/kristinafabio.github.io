@@ -29,9 +29,14 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 
+/* Fondo in velluto: pelo fine + riflessi morbidi, stesso tono avorio di prima */
 body{margin:0;color:var(--ink);font:17px/1.55 "Cormorant Garamond",Garamond,Georgia,serif;overflow-x:clip;background:
- repeating-linear-gradient(0deg,rgb(0 0 0/.018) 0 1px,transparent 1px 3px),
- repeating-linear-gradient(90deg,rgb(255 255 255/.03) 0 1px,transparent 1px 4px),
+ url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='v'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.6' numOctaves='1' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .1  0 0 0 -.6 .32'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23v)'/%3E%3C/svg%3E"),
+ radial-gradient(ellipse 70% 45% at 22% 18%,rgb(255 255 255/.42),transparent 70%),
+ radial-gradient(ellipse 60% 50% at 82% 62%,rgb(255 255 255/.22),transparent 70%),
+ radial-gradient(ellipse 80% 40% at 60% 105%,rgb(70 45 35/.2),transparent 70%),
+ radial-gradient(ellipse 55% 60% at -5% 75%,rgb(70 45 35/.14),transparent 70%),
+ linear-gradient(118deg,transparent 30%,rgb(255 255 255/.12) 45%,transparent 58%,rgb(70 45 35/.06) 75%,transparent 88%),
  radial-gradient(ellipse at 50% 35%,var(--bg),var(--bg2));background-attachment:fixed}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
